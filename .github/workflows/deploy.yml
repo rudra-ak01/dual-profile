@@ -46,7 +46,7 @@ jobs:
           shellcheck -S warning deploy/server/bootstrap.sh deploy/server/bin/*.sh
           for f in deploy/aws/*.json deploy/server/config/*.json; do python3 -m json.tool "$f" > /dev/null; done
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: portfolio-jar
           path: target/portfolio-*.jar
