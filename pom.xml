@@ -19,7 +19,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <bootstrap.version>5.3.3</bootstrap.version>
+        <bootstrap.version>5.3.8</bootstrap.version>
         <openhtmltopdf.version>1.4.1</openhtmltopdf.version>
     </properties>
 
