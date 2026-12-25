@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Identity & publishing', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <h1>Portfolio identity &amp; appearance</h1>
+        <p class="text-secondary">
+            Choose which professional identity visitors see. Selecting or previewing never changes the public site;
+            only an explicitly confirmed publication does. Visitors never see a switch or any hint of the other identity.
+        </p>
+    </header>
+
+    <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2" role="status" th:if="${preview != null}">
+        <span>You are previewing <strong th:text="${preview.identity.label}">identity</strong><span th:if="${preview.draftDesign}"> with its draft design</span> in this browser session.</span>
+        <form method="post" th:action="@{/admin/identity/preview/cancel}">
+            <button class="btn btn-sm btn-outline-secondary" type="submit">Cancel preview</button>
+        </form>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-xl-6" th:each="card : ${cards}">
+            <article class="identity-card" th:classappend="${card.status.name() == 'PUBLISHED'} ? 'is-live' : (${card.status.name() == 'SELECTED'} ? 'is-selected')"
+                     th:attr="aria-labelledby=${'card-' + card.type.assetKey}">
+                <div class="identity-thumb identity-thumb--lg" th:classappend="${'identity-thumb--' + card.type.assetKey}" role="img"
+                     th:attr="aria-label=${'Schematic thumbnail of the ' + card.displayName + ' design'}">
+                    <span></span><span></span><span></span>
+                </div>
+                <div class="identity-card__body">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <h2 class="h4 mb-1" th:id="${'card-' + card.type.assetKey}" th:text="${card.displayName}">Identity</h2>
+                        <span class="status" th:classappend="${'status--' + #strings.toLowerCase(card.status.name())}"
+                              th:text="${card.status.name() == 'PUBLISHED'} ? 'Published' : (${card.status.name() == 'SELECTED'} ? 'Selected' : 'Not published')">Published</span>
+                    </div>
+                    <p class="text-secondary" th:text="${card.description}">Description</p>
+                    <p class="small text-secondary mb-3">
+                        Last updated <span th:text="${card.lastUpdated != null} ? ${@fmt.utc(card.lastUpdated)} : 'never'">date</span>
+                        · design v<span th:text="${card.designVersion}">1</span>
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <form method="post" th:action="@{/admin/identity/preview}">
+                            <input type="hidden" name="identity" th:value="${card.type.assetKey}">
+                            <button class="btn btn-outline-primary btn-sm" type="submit">Preview</button>
+                        </form>
+                        <form method="post" th:action="@{/admin/identity/select}" th:if="${card.status.name() == 'AVAILABLE'}">
+                            <input type="hidden" name="identity" th:value="${card.type.assetKey}">
+                            <button class="btn btn-outline-secondary btn-sm" type="submit">Select</button>
+                        </form>
+                        <a class="btn btn-link btn-sm" th:href="@{/admin/content/{k}(k=${card.type.assetKey})}">Edit content</a>
+                        <a class="btn btn-link btn-sm" th:href="@{/admin/appearance/{k}(k=${card.type.assetKey})}">Design settings</a>
+                    </div>
+
+                    <form class="publish-form mt-3" method="post" th:action="@{/admin/identity/publish}"
+                          th:if="${card.status.name() != 'PUBLISHED'}">
+                        <input type="hidden" name="identity" th:value="${card.type.assetKey}">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="confirm" value="true" required
+                                   th:id="${'confirm-' + card.type.assetKey}">
+                            <label class="form-check-label small" th:for="${'confirm-' + card.type.assetKey}">
+                                I confirm that <strong th:text="${card.displayName}">identity</strong> should replace the current public identity.
+                            </label>
+                        </div>
+                        <button class="btn btn-primary btn-sm" type="submit" th:text="${'Publish ' + card.displayName}">Publish</button>
+                    </form>
+                    <p class="small text-success mt-3 mb-0" th:if="${card.status.name() == 'PUBLISHED'}">This identity is live for all visitors.</p>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-3 align-items-end mb-4">
+        <form method="post" th:action="@{/admin/identity/clear-selection}" th:if="${settings.selectedIdentity != null}">
+            <button class="btn btn-outline-secondary btn-sm" type="submit">Clear selection</button>
+        </form>
+        <form class="admin-card py-3" method="post" th:action="@{/admin/identity/restore-previous}" th:if="${settings.previousIdentity != null}">
+            <p class="small mb-2">Restore the previously published identity:
+                <strong th:text="${settings.previousIdentity.label}">identity</strong></p>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="confirm-restore" name="confirm" value="true" required>
+                <label class="form-check-label small" for="confirm-restore">I confirm the restore</label>
+            </div>
+            <button class="btn btn-warning btn-sm" type="submit">Restore previous identity</button>
+        </form>
+    </div>
+
+    <section class="admin-card" aria-labelledby="history-heading">
+        <h2 class="h5 admin-card__title" id="history-heading">Publication history</h2>
+        <p class="small text-secondary">
+            Configuration version <strong th:text="${'v' + settings.configVersion}">v1</strong> is current.
+            Each identity publication, restore and design change creates a new version.
+        </p>
+        <p class="text-secondary small" th:if="${history.isEmpty()}">No publications recorded yet. The site started on the default identity.</p>
+        <div class="table-responsive" th:unless="${history.isEmpty()}">
+            <table class="table align-middle">
+                <thead>
+                <tr><th scope="col">When (UTC)</th><th scope="col">Action</th><th scope="col">Previous</th><th scope="col">New</th><th scope="col">Administrator</th><th scope="col">Config</th><th scope="col"><span class="visually-hidden">Restore</span></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="h : ${history.content}">
+                    <td th:text="${@fmt.utc(h.publishedAt)}">date</td>
+                    <td th:text="${h.action.label}">Published</td>
+                    <td th:text="${h.previousIdentity != null} ? ${h.previousIdentity.label} : '—'">prev</td>
+                    <td th:text="${h.newIdentity.label}">new</td>
+                    <td th:text="${h.publishedBy}">admin</td>
+                    <td th:text="${'v' + h.configVersion}">v2</td>
+                    <td class="text-end">
+                        <form method="post" th:action="@{/admin/identity/history/{id}/restore(id=${h.id})}"
+                              th:if="${(h.action.name() == 'PUBLISH' or h.action.name() == 'RESTORE') and h.newIdentity != activeIdentity}"
+                              class="d-inline-flex gap-2 align-items-center">
+                            <input type="hidden" name="confirm" value="true">
+                            <button class="btn btn-outline-secondary btn-sm" type="submit" data-confirm="Restore this identity as the public identity?"
+                                    th:text="${'Restore ' + h.newIdentity.label}">Restore</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav th:if="${history.totalPages > 1}" aria-label="History pages">
+            <ul class="pagination pagination-sm">
+                <li class="page-item" th:classappend="${history.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/identity(page=${history.number - 1})}">Newer</a></li>
+                <li class="page-item disabled"><span class="page-link" th:text="${(history.number + 1) + ' / ' + history.totalPages}">1 / 2</span></li>
+                <li class="page-item" th:classappend="${history.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/identity(page=${history.number + 1})}">Older</a></li>
+            </ul>
+        </nav>
+    </section>
+</section>
+</body>
+</html>

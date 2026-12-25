@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Appearance', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <h1>Appearance: <span th:text="${identity.label}">Identity</span></h1>
+        <p class="text-secondary">
+            Choose a theme and a few layout preferences; colours and typography follow the theme automatically. Changes are saved as a draft,
+            previewed privately, then published. Older versions can be rolled back.
+        </p>
+        <ul class="nav nav-tabs">
+            <li class="nav-item" th:each="t : ${identities}">
+                <a class="nav-link" th:classappend="${t == identity} ? 'active'" th:attr="aria-current=${t == identity} ? 'page'"
+                   th:href="@{/admin/appearance/{k}(k=${t.assetKey})}" th:text="${t.label}">Identity</a>
+            </li>
+        </ul>
+    </header>
+
+    <div class="alert alert-warning d-flex flex-wrap gap-2 justify-content-between align-items-center" th:if="${draft != null}">
+        <span>Draft <strong th:text="${'v' + draft.versionNumber}">v2</strong> is not published yet.</span>
+        <span class="d-flex flex-wrap gap-2">
+            <form method="post" th:action="@{/admin/appearance/{k}/preview(k=${identity.assetKey})}">
+                <button class="btn btn-sm btn-outline-dark" type="submit">Preview draft</button>
+            </form>
+            <form method="post" th:action="@{/admin/appearance/{k}/publish(k=${identity.assetKey})}">
+                <button class="btn btn-sm btn-primary" type="submit" data-confirm="Publish this design for the identity?">Publish draft</button>
+            </form>
+            <form method="post" th:action="@{/admin/appearance/{k}/discard(k=${identity.assetKey})}">
+                <button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="Discard the draft design?">Discard draft</button>
+            </form>
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <form class="admin-card" method="post" th:action="@{/admin/appearance/{k}(k=${identity.assetKey})}" th:object="${designForm}">
+                <div th:replace="~{admin/fields :: global-errors}"></div>
+                <fieldset class="theme-picker">
+                    <legend class="h6 admin-card__title">Theme</legend>
+                    <p class="form-text mt-0 mb-3">
+                        Pick a theme; colours, typography, surfaces and the terminal adjust automatically.
+                        Emerald is always reserved for cybersecurity content.
+                    </p>
+                    <div class="theme-picker__options">
+                        <label class="theme-option" th:each="o : ${themes}" th:for="${'theme-' + o.key}">
+                            <input class="theme-option__input" type="radio" th:id="${'theme-' + o.key}" th:field="*{theme}" th:value="${o}">
+                            <span class="theme-option__swatches" th:classappend="${'theme-option__swatches--' + o.key}" aria-hidden="true">
+                                <span></span><span></span><span></span>
+                            </span>
+                            <span class="theme-option__label" th:text="${o.label}">Theme</span>
+                        </label>
+                    </div>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('theme')}" th:errors="*{theme}">Error</div>
+                </fieldset>
+
+                <h2 class="h6 admin-card__title mt-4">Layout &amp; motion</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="layoutWidth">Content width</label>
+                        <select class="form-select" id="layoutWidth" th:field="*{layoutWidth}">
+                            <option th:each="o : ${layoutWidths}" th:value="${o}" th:text="${o.label}">Width</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="motion">Animation</label>
+                        <select class="form-select" id="motion" th:field="*{motion}" aria-describedby="motion-help">
+                            <option th:each="o : ${motions}" th:value="${o}" th:text="${o.label}">Motion</option>
+                        </select>
+                        <div class="form-text" id="motion-help">Visitors who prefer reduced motion never see animation.</div>
+                    </div>
+                </div>
+
+                <h2 class="h6 admin-card__title mt-4">Navigation &amp; images</h2>
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label" for="navIndicator">Active page indicator</label>
+                        <select class="form-select" id="navIndicator" th:field="*{navIndicator}">
+                            <option th:each="o : ${navIndicators}" th:value="${o}" th:text="${o.label}">Indicator</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="imageTreatment">Image treatment</label>
+                        <select class="form-select" id="imageTreatment" th:field="*{imageTreatment}">
+                            <option th:each="o : ${imageTreatments}" th:value="${o}" th:text="${o.label}">Treatment</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <div th:replace="~{admin/fields :: checkbox('navSticky', 'Keep navigation visible while scrolling')}"></div>
+                        <div th:replace="~{admin/fields :: checkbox('showPortrait', 'Show portrait on the About page')}"></div>
+                    </div>
+                </div>
+
+                <div class="mt-4" th:replace="~{admin/fields :: text('note', 'Version note (optional)', 'A short reminder of what changed, shown in the version list.')}"></div>
+                <button class="btn btn-primary" type="submit">Save as draft</button>
+            </form>
+        </div>
+
+        <div class="col-xl-4">
+            <section class="admin-card" aria-labelledby="versions-heading">
+                <h2 class="h6 admin-card__title" id="versions-heading">Versions</h2>
+                <ol class="version-list">
+                    <li th:each="v : ${versions}" th:classappend="${'version--' + #strings.toLowerCase(v.status.name())}">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <strong th:text="${'v' + v.versionNumber}">v1</strong>
+                            <span class="status" th:classappend="${'status--' + #strings.toLowerCase(v.status.name())}" th:text="${#strings.capitalize(#strings.toLowerCase(v.status.name()))}">Published</span>
+                        </div>
+                        <p class="small text-secondary mb-1">
+                            <span th:text="${@fmt.utc(v.createdAt)}">date</span>
+                            · <span th:text="${v.createdBy}">admin</span>
+                        </p>
+                        <p class="small mb-1" th:if="${v.note}" th:text="${v.note}">note</p>
+                        <form method="post" th:if="${v.status.name() == 'ARCHIVED'}"
+                              th:action="@{/admin/appearance/{k}/rollback/{id}(k=${identity.assetKey},id=${v.id})}">
+                            <button class="btn btn-link btn-sm p-0" type="submit" data-confirm="Roll back to this version? It will be republished as a new version.">Roll back to this version</button>
+                        </form>
+                    </li>
+                </ol>
+            </section>
+        </div>
+    </div>
+</section>
+</body>
+</html>

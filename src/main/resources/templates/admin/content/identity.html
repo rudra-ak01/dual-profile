@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Identity content', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <h1><span th:text="${identity.label}">Identity</span> content</h1>
+        <p class="text-secondary">
+            This text belongs only to the <strong th:text="${identity.label}">identity</strong> identity.
+            Saving here never changes the other identity. Write in plain text; separate paragraphs with a blank line,
+            and put list items on separate lines.
+        </p>
+        <ul class="nav nav-tabs">
+            <li class="nav-item" th:each="t : ${identities}">
+                <a class="nav-link" th:classappend="${t == identity} ? 'active'" th:attr="aria-current=${t == identity} ? 'page'"
+                   th:href="@{/admin/content/{k}(k=${t.assetKey})}" th:text="${t.label}">Identity</a>
+            </li>
+        </ul>
+    </header>
+
+    <form class="admin-card mb-4" method="post" th:action="@{/admin/content/{k}/text(k=${identity.assetKey})}" th:object="${contentForm}">
+        <div th:replace="~{admin/fields :: global-errors}"></div>
+        <input type="hidden" th:field="*{version}">
+
+        <h2 class="h6 admin-card__title">Home &amp; About</h2>
+        <div th:replace="~{admin/fields :: textarea('heroIntroduction', 'Hero introduction', 3, 'The only text beside your name in the hero. Keep it to one or two sentences.')}"></div>
+        <div th:replace="~{admin/fields :: textarea('biography', 'Biography', 8, 'About page narrative. Use your own words; avoid generic marketing phrases.')}"></div>
+        <div th:replace="~{admin/fields :: textarea('interests', 'Interests (one per line)', 5, null)}"></div>
+        <div th:replace="~{admin/fields :: textarea('learningJourney', 'Learning journey', 6, 'Be clear about what is practical experience, what is academic, and what you are still learning.')}"></div>
+
+        <h2 class="h6 admin-card__title mt-4">Page introductions</h2>
+        <div class="row g-3">
+            <div class="col-lg-6"><div th:replace="~{admin/fields :: textarea('experienceIntro', 'Experience page', 3, null)}"></div></div>
+            <div class="col-lg-6"><div th:replace="~{admin/fields :: textarea('workIntro', 'Work page', 3, null)}"></div></div>
+            <div class="col-lg-6"><div th:replace="~{admin/fields :: textarea('technicalProfileIntro', 'Technical profile page', 3, null)}"></div></div>
+            <div class="col-lg-6"><div th:replace="~{admin/fields :: textarea('educationIntro', 'Education page', 3, null)}"></div></div>
+            <div class="col-lg-6"><div th:replace="~{admin/fields :: textarea('contactIntro', 'Contact page', 3, null)}"></div></div>
+        </div>
+
+        <h2 class="h6 admin-card__title mt-4">Search &amp; sharing</h2>
+        <div th:replace="~{admin/fields :: text('seoTitle', 'Site title (max 70 characters)', 'Used for the home page title and as the default for sharing.')}"></div>
+        <div th:replace="~{admin/fields :: textarea('seoDescription', 'Meta description (max 170 characters)', 2, 'Leave empty to use the hero introduction.')}"></div>
+
+        <h2 class="h6 admin-card__title mt-4">Résumé</h2>
+        <p class="small text-secondary">The downloadable résumé is built from this identity's published content. Check it under <a th:href="@{/admin/resume}">Résumé</a>.</p>
+        <div th:replace="~{admin/fields :: text('resumeHeadline', 'Résumé headline (max 100 characters)', 'The job title you are applying for, as recruiters search for it, e.g. Java Backend Developer or Security Analyst. Leave empty to use the identity name.')}"></div>
+        <div th:replace="~{admin/fields :: textarea('resumeSummary', 'Professional summary (2–4 sentences)', 4, 'Who you are, your core stack and what you deliver, in about 40–70 words. Write without I or my. Leave empty to use the hero introduction.')}"></div>
+
+        <button class="btn btn-primary" type="submit" th:text="${'Save ' + identity.label + ' content'}">Save</button>
+    </form>
+
+    <form id="terminal" class="admin-card" method="post" th:action="@{/admin/content/{k}/terminal(k=${identity.assetKey})}" th:object="${terminalForm}">
+        <h2 class="h6 admin-card__title">Hero terminal</h2>
+        <p class="small text-secondary">
+            The terminal's commands and data sources are fixed in code and read only published portfolio content.
+            Only its presentation is configurable here.
+        </p>
+        <div th:replace="~{admin/fields :: global-errors}"></div>
+        <input type="hidden" th:field="*{version}">
+        <div class="row g-3">
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('promptUser', 'Prompt user', 'e.g. rudra')}"></div></div>
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('promptHost', 'Prompt host', 'e.g. backend')}"></div></div>
+        </div>
+        <div th:replace="~{admin/fields :: textarea('welcomeMessage', 'Welcome message', 3, 'Shown when the terminal opens.')}"></div>
+        <div th:replace="~{admin/fields :: checkbox('welcomeAnimation', 'Type out the welcome message (skipped for visitors who prefer reduced motion)')}"></div>
+        <button class="btn btn-primary mt-2" type="submit">Save terminal settings</button>
+    </form>
+</section>
+</body>
+</html>

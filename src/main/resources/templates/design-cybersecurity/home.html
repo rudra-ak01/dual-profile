@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-cybersecurity/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1">
+    <!-- Hero: personal introduction and terminal only. -->
+    <section class="hero" aria-labelledby="hero-name">
+        <div class="page-shell">
+            <div class="row align-items-center gx-lg-5 gy-5">
+                <div class="col-lg-6 hero__intro">
+                    <p class="hero__role zone-sec" th:if="${!#strings.isEmpty(profile.roleTitle)}">
+                        <span class="hero__status" aria-hidden="true"></span><span class="hero__role-prefix" aria-hidden="true">role:</span>
+                        <span class="hero__role-title" th:text="${profile.roleTitle}">Cybersecurity Enthusiast</span><span class="hero__caret" aria-hidden="true"></span>
+                    </p>
+                    <h1 id="hero-name" class="hero__name" th:attr="aria-label=${profile.fullName}">
+                        <span class="hero__name-lead" data-decode th:if="${!#strings.isEmpty(profile.leadingName)}" th:text="${profile.leadingName}">Rudra Prasad</span>
+                        <span class="hero__name-final"><span data-decode th:text="${profile.finalName}">Acharya</span></span>
+                    </h1>
+                    <p class="hero__lead" th:text="${summary.introduction}">Introduction</p>
+                    <!-- Decorative defence-in-depth layers. -->
+                    <ul class="layers zone-sec" aria-hidden="true">
+                        <li>identify</li><li>protect</li><li>detect</li><li>respond</li><li>recover</li>
+                    </ul>
+                </div>
+                <div class="col-lg-6 hero__console zone-sec">
+                    <div class="scope">
+                        <div th:replace="~{fragments/common :: terminal(${terminal.promptUser + '@' + terminal.promptHost}, 'read-only')}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-cases zone-sec reveal" th:if="${!featured.isEmpty()}" aria-labelledby="featured-heading">
+        <div class="page-shell">
+            <div class="label-row">
+                <h2 id="featured-heading" class="label-row__label">Selected security work</h2>
+                <a class="label-row__link" th:href="@{/work}">View all</a>
+            </div>
+            <div class="case-grid">
+                <article class="case-card reveal" th:each="project, st : ${featured}">
+                    <div class="case-card__preview" th:if="${project.cover == null}" aria-hidden="true">
+                        <svg class="case-card__shield" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                        <ul class="case-card__preview-stack" th:if="${!project.technologies.isEmpty()}">
+                            <li th:each="tech, ts : ${project.technologies}" th:if="${ts.index < 3}" th:text="${tech}">Java</li>
+                        </ul>
+                    </div>
+                    <p class="case-card__id" th:text="${'CASE ' + #numbers.formatInteger(st.count, 2)}">CASE 01</p>
+                    <h3 class="case-card__title"><a th:href="@{${project.path}}" th:text="${project.title}">Project</a></h3>
+                    <p class="case-card__summary" th:text="${project.summary}">Summary</p>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

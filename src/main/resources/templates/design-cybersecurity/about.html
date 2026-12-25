@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-cybersecurity/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--about">
+    <header class="page-band">
+        <div class="page-shell">
+            <p class="page-band__label">01 · About</p>
+            <h1 class="page-band__title" data-decode th:text="${'About ' + profile.shortName}">About Rudra</h1>
+            <p class="page-band__intro" th:text="${about.introduction}">Introduction</p>
+        </div>
+    </header>
+
+    <div class="page-shell">
+        <div class="notes">
+            <section class="notes__row reveal" aria-labelledby="overview-heading">
+                <h2 class="notes__label" id="overview-heading">Overview</h2>
+                <div class="notes__body">
+                    <div class="row gx-lg-5 gy-4">
+                        <div th:class="${design.showPortrait and about.portrait != null} ? 'col-lg-8' : 'col-12'">
+                            <div class="prose" th:if="${!about.biography.isEmpty()}">
+                                <p th:each="para : ${about.biography}" th:text="${para}">Paragraph</p>
+                            </div>
+                            <p class="empty-note" th:if="${about.biography.isEmpty()}">A fuller background note is being written.</p>
+                        </div>
+                        <div class="col-lg-4" th:if="${design.showPortrait and about.portrait != null}">
+                            <figure class="portrait">
+                                <img class="treated-image" th:src="@{${about.portrait.url}}" th:alt="${about.portrait.alt}"
+                                     th:attr="width=${about.portrait.width},height=${about.portrait.height}" loading="lazy" decoding="async">
+                            </figure>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="notes__row reveal" th:if="${!about.interests.isEmpty()}" aria-labelledby="interests-heading">
+                <h2 class="notes__label" id="interests-heading">Areas of interest</h2>
+                <div class="notes__body">
+                    <ul class="square-list">
+                        <li th:each="interest : ${about.interests}" th:text="${interest}">Interest</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="notes__row reveal" th:if="${!about.learningJourney.isEmpty()}" aria-labelledby="journey-heading">
+                <h2 class="notes__label" id="journey-heading">Learning path</h2>
+                <div class="notes__body prose">
+                    <p th:each="para : ${about.learningJourney}" th:text="${para}">Paragraph</p>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

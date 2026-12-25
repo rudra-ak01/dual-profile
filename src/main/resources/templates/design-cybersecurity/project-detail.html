@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-cybersecurity/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--case zone-sec">
+    <header class="page-band">
+        <div class="page-shell">
+            <nav class="crumbs" aria-label="Breadcrumb">
+                <a th:href="@{/work}">Security Work</a> <span aria-hidden="true">/</span> <span aria-current="page" th:text="${project.title}">Project</span>
+            </nav>
+            <h1 class="page-band__title" data-decode th:text="${project.title}">Project</h1>
+            <p class="page-band__intro" th:text="${project.summary}">Summary</p>
+            <dl class="case-facts">
+                <div th:if="${!project.technologies.isEmpty()}"><dt>Stack</dt><dd th:text="${#strings.listJoin(project.technologies, ', ')}">Java</dd></div>
+                <div th:if="${project.repositoryUrl}"><dt>Source</dt><dd><a th:href="${project.repositoryUrl}" target="_blank" rel="noopener noreferrer">Repository ↗</a></dd></div>
+                <div th:if="${project.liveUrl}"><dt>Live</dt><dd><a th:href="${project.liveUrl}" target="_blank" rel="noopener noreferrer">Demo ↗</a></dd></div>
+                <div><dt>Updated</dt><dd><time th:attr="datetime=${project.updatedAt}" th:text="${updatedLabel}">2026</time></dd></div>
+            </dl>
+        </div>
+    </header>
+
+    <div class="page-shell">
+        <div class="row gx-lg-5">
+            <nav class="col-lg-3 case-toc" th:if="${sections.size() > 1}" aria-label="Sections of this case file">
+                <p class="case-toc__label">Contents</p>
+                <ol>
+                    <li th:each="section : ${sections}"><a th:href="${'#' + section.anchor}" th:text="${section.title}">Section</a></li>
+                </ol>
+            </nav>
+            <div th:class="${sections.size() > 1} ? 'col-lg-9' : 'col-lg-10'">
+                <section class="case-block reveal" th:each="section, st : ${sections}" th:id="${section.anchor}">
+                    <h2 class="case-block__title">
+                        <span class="case-block__num" th:text="${#numbers.formatInteger(st.count, 2)}">01</span>
+                        <span th:text="${section.title}">Section</span>
+                    </h2>
+                    <div class="prose"><p th:each="para : ${section.paragraphs}" th:text="${para}">Paragraph</p></div>
+                </section>
+                <p class="empty-note" th:if="${sections.isEmpty() and project.images.isEmpty()}">The full write-up for this case is in progress.</p>
+
+                <section class="case-evidence" th:if="${!project.images.isEmpty()}" aria-labelledby="evidence-heading">
+                    <h2 class="case-block__title" id="evidence-heading"><span class="case-block__num">—</span><span>Screenshots &amp; diagrams</span></h2>
+                    <figure class="case-figure reveal" th:each="image : ${project.images}">
+                        <img class="treated-image" th:src="@{${image.url}}" th:alt="${image.alt}"
+                             th:attr="width=${image.width},height=${image.height}" loading="lazy" decoding="async">
+                        <figcaption th:if="${image.caption}" th:text="${image.caption}">Caption</figcaption>
+                    </figure>
+                </section>
+                <p class="case-back"><a th:href="@{/work}">← All security work</a></p>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

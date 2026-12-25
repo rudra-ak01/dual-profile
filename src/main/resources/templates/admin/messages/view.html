@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Message', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <p class="small mb-1"><a th:href="@{/admin/messages}">← Messages</a></p>
+        <h1 th:text="${message.subject}">Subject</h1>
+    </header>
+    <article class="admin-card">
+        <dl class="row small">
+            <dt class="col-sm-2">From</dt><dd class="col-sm-10" th:text="${message.senderName}">Name</dd>
+            <dt class="col-sm-2">Email</dt><dd class="col-sm-10"><a th:href="${'mailto:' + message.senderEmail}" th:text="${message.senderEmail}">email</a></dd>
+            <dt class="col-sm-2">Received</dt><dd class="col-sm-10" th:text="${@fmt.utc(message.createdAt)}">date</dd>
+            <dt class="col-sm-2">Identity shown</dt><dd class="col-sm-10" th:text="${message.identityType.label}">Identity</dd>
+        </dl>
+        <div class="message-body" th:text="${message.message}">Message body</div>
+        <form method="post" class="mt-4" th:action="@{/admin/messages/{id}/delete(id=${message.id})}">
+            <button class="btn btn-outline-danger btn-sm" type="submit" data-confirm="Delete this message?">Delete message</button>
+        </form>
+    </article>
+</section>
+</body>
+</html>

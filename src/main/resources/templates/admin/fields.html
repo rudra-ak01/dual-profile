@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Reusable, accessible form controls. Callers set th:object on the form. -->
+
+<div th:fragment="text(name, label, help)" class="mb-3">
+    <label class="form-label" th:for="${name}">
+        <span th:text="${label}">Label</span>
+    </label>
+    <input type="text" class="form-control" th:id="${name}" th:field="*{__${name}__}"
+           th:classappend="${#fields.hasErrors(name)} ? 'is-invalid'"
+           th:attr="aria-describedby=${help != null} ? ${name + '-help'}">
+    <div class="form-text" th:if="${help != null}" th:id="${name + '-help'}" th:text="${help}">Help</div>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(name)}" th:errors="*{__${name}__}">Error</div>
+</div>
+
+<div th:fragment="textarea(name, label, rows, help)" class="mb-3">
+    <label class="form-label d-flex align-items-center gap-2" th:for="${name}">
+        <span th:text="${label}">Label</span>
+        <span class="awaiting" th:if="*{#strings.isEmpty(__${name}__)}">Awaiting input</span>
+    </label>
+    <textarea class="form-control" th:id="${name}" th:rows="${rows}" th:field="*{__${name}__}"
+              th:classappend="${#fields.hasErrors(name)} ? 'is-invalid'"
+              th:attr="aria-describedby=${help != null} ? ${name + '-help'}"></textarea>
+    <div class="form-text" th:if="${help != null}" th:id="${name + '-help'}" th:text="${help}">Help</div>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(name)}" th:errors="*{__${name}__}">Error</div>
+</div>
+
+<div th:fragment="checkbox(name, label)" class="form-check mb-2">
+    <input class="form-check-input" type="checkbox" th:id="${name}" th:field="*{__${name}__}">
+    <label class="form-check-label" th:for="${name}" th:text="${label}">Label</label>
+</div>
+
+<div th:fragment="number(name, label, help)" class="mb-3">
+    <label class="form-label" th:for="${name}" th:text="${label}">Label</label>
+    <input type="number" class="form-control" th:id="${name}" th:field="*{__${name}__}" min="0" max="9999"
+           th:classappend="${#fields.hasErrors(name)} ? 'is-invalid'"
+           th:attr="aria-describedby=${help != null} ? ${name + '-help'}">
+    <div class="form-text" th:if="${help != null}" th:id="${name + '-help'}" th:text="${help}">Help</div>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(name)}" th:errors="*{__${name}__}">Error</div>
+</div>
+
+<div th:fragment="global-errors" class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors() or #fields.hasErrors('*')}">
+    <p class="mb-1 fw-semibold">Please fix the highlighted fields.</p>
+    <ul class="mb-0">
+        <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Error</li>
+    </ul>
+</div>
+</html>

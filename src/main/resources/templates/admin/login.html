@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Sign in · Portfolio admin</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="admin admin-login">
+<main class="login-card" aria-labelledby="login-heading">
+    <h1 id="login-heading" class="h4 mb-1">Portfolio admin</h1>
+    <p class="text-secondary mb-4">Sign in to manage content and publishing.</p>
+
+    <div class="alert alert-danger" role="alert" th:if="${param.error}">
+        Sign-in failed. Check your details; after repeated failures sign-in is paused for a few minutes.
+    </div>
+    <div class="alert alert-warning" role="alert" th:if="${param.blocked}">
+        Too many failed attempts from this network. Please wait a few minutes before trying again.
+    </div>
+    <div class="alert alert-success" role="status" th:if="${param.logout}">You have been signed out.</div>
+
+    <form method="post" th:action="@{/admin/login}">
+        <div class="mb-3">
+            <label class="form-label" for="username">Username</label>
+            <input class="form-control" id="username" name="username" type="text" autocomplete="username" required autofocus maxlength="60">
+        </div>
+        <div class="mb-4">
+            <label class="form-label" for="password">Password</label>
+            <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Sign in</button>
+    </form>
+    <p class="mt-4 mb-0 small"><a th:href="@{/}">← Back to the portfolio</a></p>
+</main>
+</body>
+</html>

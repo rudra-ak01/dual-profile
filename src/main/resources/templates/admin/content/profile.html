@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Shared profile', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <h1>Shared profile</h1>
+        <p class="text-secondary">Used by both identities. Leave optional fields empty rather than guessing; empty fields are simply not shown.</p>
+    </header>
+
+    <div class="row g-4">
+        <div class="col-xl-7">
+            <form class="admin-card" method="post" th:action="@{/admin/content/profile}" th:object="${profileForm}">
+                <div th:replace="~{admin/fields :: global-errors}"></div>
+                <input type="hidden" th:field="*{version}">
+                <div th:replace="~{admin/fields :: text('fullName', 'Full name', 'Shown as the largest element in both hero sections.')}"></div>
+                <div th:replace="~{admin/fields :: text('shortName', 'Short name', 'Used in friendly phrases, such as the About page heading.')}"></div>
+                <div th:replace="~{admin/fields :: text('publicEmail', 'Public email (optional)', 'Only fill this in if it may be shown publicly. Visitors can always use the contact form.')}"></div>
+                <div th:replace="~{admin/fields :: text('location', 'Location (optional)', 'City and country, e.g. Bhubaneswar, India. Shown on the contact page and the résumé.')}"></div>
+                <div th:replace="~{admin/fields :: text('phone', 'Phone (optional, résumé only)', 'Shown on the downloadable résumé, never on the website. Include the country code, e.g. +91 98765 43210. Anyone who downloads the résumé can see it.')}"></div>
+                <div th:replace="~{admin/fields :: textarea('contactNote', 'Contact note (optional)', 4, 'A short note on the contact page, e.g. what kind of messages you welcome. Separate paragraphs with a blank line.')}"></div>
+                <button class="btn btn-primary" type="submit">Save profile</button>
+            </form>
+        </div>
+        <div class="col-xl-5">
+            <section class="admin-card" aria-labelledby="portrait-heading">
+                <h2 class="h6 admin-card__title" id="portrait-heading">Portrait</h2>
+                <figure class="admin-preview" th:if="${profile.profileImage != null}">
+                    <img th:src="@{${profile.profileImage.publicUrl}}" th:alt="${profile.profileImage.altText}" loading="lazy">
+                    <figcaption class="small text-secondary" th:text="${profile.profileImage.originalFilename}">file</figcaption>
+                </figure>
+                <p class="small text-secondary" th:if="${profile.profileImage == null}">No portrait uploaded. The About page works without one.</p>
+                <form method="post" th:action="@{/admin/content/profile/image}" enctype="multipart/form-data" class="mb-3">
+                    <div class="mb-2">
+                        <label class="form-label" for="portrait-file" th:text="${profile.profileImage == null} ? 'Upload a portrait' : 'Replace portrait'">Upload</label>
+                        <input class="form-control" type="file" id="portrait-file" name="file" accept="image/png,image/jpeg,image/gif,image/webp" required aria-describedby="portrait-help">
+                        <div class="form-text" id="portrait-help">PNG, JPEG, GIF or WebP, up to 5 MB. Files are checked by content, renamed and stored outside the application.</div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="portrait-alt">Alternative text</label>
+                        <input class="form-control" type="text" id="portrait-alt" name="altText" maxlength="255" placeholder="Portrait of Rudra Prasad Acharya">
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm" type="submit">Upload</button>
+                </form>
+                <form method="post" th:action="@{/admin/content/profile/image/remove}" th:if="${profile.profileImage != null}">
+                    <button class="btn btn-outline-danger btn-sm" type="submit" data-confirm="Remove the portrait?">Remove portrait</button>
+                </form>
+            </section>
+        </div>
+    </div>
+</section>
+</body>
+</html>

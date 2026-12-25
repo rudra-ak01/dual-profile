@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-java/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--experience">
+    <div class="page-shell">
+        <header class="page-head">
+            <p class="page-head__eyebrow">Experience</p>
+            <h1 class="page-head__title">Where I've worked</h1>
+            <div class="page-head__intro" th:if="${!copy.experienceIntro.isEmpty()}">
+                <p th:each="para : ${copy.experienceIntro}" th:text="${para}">Intro</p>
+            </div>
+        </header>
+
+        <p class="empty-note" th:if="${experiences.isEmpty()}">My professional timeline is being prepared and will appear here soon.</p>
+
+        <ol class="timeline" th:if="${!experiences.isEmpty()}">
+            <li class="timeline__entry reveal" th:each="job : ${experiences}">
+                <div class="timeline__when">
+                    <time th:attr="datetime=${job.startIso}" th:text="${job.period}">Jan 2024 – Present</time>
+                    <span class="timeline__place" th:if="${job.location}" th:text="${job.location}">Location</span>
+                </div>
+                <div class="timeline__body">
+                    <h2 class="timeline__role" th:text="${job.position}">Role</h2>
+                    <p class="timeline__org">
+                        <span th:text="${job.organization}">Organisation</span>
+                        <span class="timeline__type" th:if="${job.employmentType}" th:text="${'· ' + job.employmentType}">· Full-time</span>
+                    </p>
+                    <div class="prose" th:if="${!job.summary.isEmpty()}">
+                        <p th:each="para : ${job.summary}" th:text="${para}">Summary</p>
+                    </div>
+                    <p class="timeline__highlight" th:if="${job.highlight}" th:text="${job.highlight}">Highlight</p>
+                    <div class="timeline__lists">
+                        <div th:if="${!job.responsibilities.isEmpty()}">
+                            <h3 class="timeline__subhead">Responsibilities</h3>
+                            <ul class="dash-list">
+                                <li th:each="item : ${job.responsibilities}" th:text="${item}">Item</li>
+                            </ul>
+                        </div>
+                        <div th:if="${!job.accomplishments.isEmpty()}">
+                            <h3 class="timeline__subhead">What came of it</h3>
+                            <ul class="dash-list dash-list--sage">
+                                <li th:each="item : ${job.accomplishments}" th:text="${item}">Item</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </li>
+        </ol>
+    </div>
+</main>
+</body>
+</html>

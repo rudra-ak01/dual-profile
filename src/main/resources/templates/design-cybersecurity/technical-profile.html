@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-cybersecurity/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--tech zone-sec">
+    <header class="page-band">
+        <div class="page-shell">
+            <p class="page-band__label">04 · Technical Profile</p>
+            <h1 class="page-band__title" data-decode>Competencies, and how each is supported</h1>
+            <div class="page-band__intro" th:if="${!copy.technicalProfileIntro.isEmpty()}">
+                <p th:each="para : ${copy.technicalProfileIntro}" th:text="${para}">Intro</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-shell">
+        <p class="empty-note" th:if="${categories.isEmpty()}">The technical profile is being prepared.</p>
+
+        <th:block th:if="${!categories.isEmpty()}">
+            <div class="basis-legend" role="note">
+                <span class="basis-legend__label">Basis</span>
+                <span th:each="level : ${evidenceLevels}" class="basis" th:classappend="${'basis--' + level.key}" th:text="${level.label}">Practical</span>
+            </div>
+
+            <div class="matrix-wrap" th:each="category : ${categories}">
+                <table class="matrix reveal">
+                    <caption>
+                        <span class="matrix__title" th:text="${category.name}">Category</span>
+                        <span class="matrix__desc" th:if="${category.description}" th:text="${category.description}">Description</span>
+                    </caption>
+                    <thead>
+                    <tr><th scope="col">Competency</th><th scope="col">Basis</th><th scope="col">Context</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="skill : ${category.skills}">
+                        <th scope="row" th:text="${skill.name}">Skill</th>
+                        <td><span class="basis" th:classappend="${'basis--' + skill.evidenceKey}" th:text="${skill.evidence}">Practical</span></td>
+                        <td class="matrix__note" th:text="${skill.note != null} ? ${skill.note} : '—'">Note</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </th:block>
+    </div>
+</main>
+</body>
+</html>

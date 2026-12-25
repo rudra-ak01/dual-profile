@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Experience', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h1>Experience</h1>
+            <p class="text-secondary">Shared, verified employment history. Each record can be shown or hidden per identity.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/experience/new}">Add experience</a>
+    </header>
+    <div class="admin-card">
+        <p class="text-secondary mb-0" th:if="${experiences.isEmpty()}">No experience records yet. Add only roles you have actually held, with accurate dates.</p>
+        <div class="table-responsive" th:unless="${experiences.isEmpty()}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th scope="col">Role</th><th scope="col">Dates</th><th scope="col">Shown in</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${experiences}">
+                    <td><strong th:text="${e.positionTitle}">Role</strong><div class="small text-secondary" th:text="${e.organization}">Org</div></td>
+                    <td class="small" th:text="${e.startDate + ' → ' + (e.current ? 'present' : e.endDate)}">dates</td>
+                    <td class="small">
+                        <span class="badge text-bg-light border" th:if="${e.showInJava}">Java</span>
+                        <span class="badge text-bg-light border" th:if="${e.showInSecurity}">Security</span>
+                    </td>
+                    <td><span class="status" th:classappend="${e.published} ? 'status--published' : 'status--available'" th:text="${e.published} ? 'Published' : 'Hidden'">Published</span></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/experience/{id}(id=${e.id})}">Edit</a>
+                        <form class="d-inline" method="post" th:action="@{/admin/experience/{id}/delete(id=${e.id})}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="Delete this experience record?">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

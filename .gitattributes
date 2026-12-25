@@ -1,0 +1,7 @@
+# Server scripts and configs run on Linux: always check them out with LF line endings,
+# even on Windows, or bash and systemd will reject them.
+*.sh            text eol=lf
+deploy/**       text eol=lf
+.github/**      text eol=lf
+*.yml           text eol=lf
+*.json          text eol=lf

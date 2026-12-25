@@ -1,0 +1,44 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadReleasesAndServerBundle",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::portfolio-artifacts-<ACCOUNT_ID>/releases/*",
+        "arn:aws:s3:::portfolio-artifacts-<ACCOUNT_ID>/bootstrap/*"
+      ]
+    },
+    {
+      "Sid": "WriteAndReadBackups",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject"],
+      "Resource": "arn:aws:s3:::portfolio-backups-<ACCOUNT_ID>/*"
+    },
+    {
+      "Sid": "ListBackups",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::portfolio-backups-<ACCOUNT_ID>"
+    },
+    {
+      "Sid": "ReadAppConfig",
+      "Effect": "Allow",
+      "Action": ["ssm:GetParametersByPath", "ssm:GetParameters", "ssm:GetParameter"],
+      "Resource": "arn:aws:ssm:<REGION>:<ACCOUNT_ID>:parameter/portfolio/prod*"
+    },
+    {
+      "Sid": "WriteOnlyTheDbPassword",
+      "Effect": "Allow",
+      "Action": "ssm:PutParameter",
+      "Resource": "arn:aws:ssm:<REGION>:<ACCOUNT_ID>:parameter/portfolio/prod/DB_PASSWORD"
+    },
+    {
+      "Sid": "SendAlerts",
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:<REGION>:<ACCOUNT_ID>:portfolio-alerts"
+    }
+  ]
+}

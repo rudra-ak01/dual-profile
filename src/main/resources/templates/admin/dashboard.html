@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Dashboard', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <h1>Dashboard</h1>
+        <p class="text-secondary">One portfolio, two identities. Only the published identity is visible to visitors.</p>
+    </header>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6" th:each="card : ${cards}">
+            <article class="identity-summary" th:classappend="${card.status.name() == 'PUBLISHED'} ? 'is-live'">
+                <div class="identity-thumb" th:classappend="${'identity-thumb--' + card.type.assetKey}" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </div>
+                <div>
+                    <h2 class="h5 mb-1" th:text="${card.displayName}">Identity</h2>
+                    <p class="mb-2">
+                        <span class="status" th:classappend="${'status--' + #strings.toLowerCase(card.status.name())}" th:text="${card.status.name() == 'PUBLISHED'} ? 'Published' : (${card.status.name() == 'SELECTED'} ? 'Selected, not published' : 'Not published')">Published</span>
+                    </p>
+                    <p class="small text-secondary mb-2">
+                        <span th:text="${projectCounts.get(card.type)}">0</span> projects ·
+                        design v<span th:text="${card.designVersion}">1</span>
+                        <span th:if="${card.hasDraftDesign}"> · draft design pending</span>
+                    </p>
+                    <a class="small" th:href="@{/admin/content/{k}(k=${card.type.assetKey})}">Edit text</a> ·
+                    <a class="small" th:href="@{/admin/projects/{k}(k=${card.type.assetKey})}">Projects</a> ·
+                    <a class="small" th:href="@{/admin/appearance/{k}(k=${card.type.assetKey})}">Appearance</a>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="admin-card h-100">
+                <h2 class="h6 admin-card__title">Shared records</h2>
+                <ul class="list-unstyled mb-0">
+                    <li><a th:href="@{/admin/experience}">Experience</a>: <strong th:text="${experienceCount}">0</strong> records</li>
+                    <li><a th:href="@{/admin/education}">Education</a>: <strong th:text="${educationCount}">0</strong> records</li>
+                    <li><a th:href="@{/admin/content/profile}">Shared profile</a> and <a th:href="@{/admin/settings/social}">profile links</a></li>
+                </ul>
+                <p class="small text-secondary mt-3 mb-0" th:if="${experienceCount == 0 or educationCount == 0}">
+                    Pages without records show a neutral "being prepared" note to visitors until you add verified details.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="admin-card h-100">
+                <h2 class="h6 admin-card__title">Latest messages</h2>
+                <p class="text-secondary small mb-0" th:if="${latestMessages.isEmpty()}">No messages yet.</p>
+                <ul class="list-unstyled mb-0" th:unless="${latestMessages.isEmpty()}">
+                    <li th:each="m : ${latestMessages}" class="mb-2">
+                        <a th:href="@{/admin/messages/{id}(id=${m.id})}" th:text="${m.subject}">Subject</a>
+                        <span class="badge text-bg-warning" th:unless="${m.read}">new</span>
+                        <br><span class="small text-secondary" th:text="${m.senderName + ' · ' + @fmt.utc(m.createdAt)}">From</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="admin-card">
+                <h2 class="h6 admin-card__title">Recent publication history</h2>
+                <p class="text-secondary small mb-0" th:if="${recentHistory.isEmpty()}">Nothing has been published from the dashboard yet.</p>
+                <div class="table-responsive" th:unless="${recentHistory.isEmpty()}">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th scope="col">When (UTC)</th><th scope="col">Action</th><th scope="col">Identity</th><th scope="col">By</th><th scope="col">Config</th></tr></thead>
+                        <tbody>
+                        <tr th:each="h : ${recentHistory}">
+                            <td th:text="${@fmt.utc(h.publishedAt)}">date</td>
+                            <td th:text="${h.action.label}">Published</td>
+                            <td th:text="${h.newIdentity.label}">Identity</td>
+                            <td th:text="${h.publishedBy}">admin</td>
+                            <td th:text="${'v' + h.configVersion}">v2</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

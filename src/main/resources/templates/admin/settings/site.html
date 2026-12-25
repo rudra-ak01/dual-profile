@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Site & account', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <h1>Site &amp; account</h1>
+    </header>
+    <div class="row g-4">
+        <div class="col-xl-6">
+            <form class="admin-card" method="post" th:action="@{/admin/settings/site}" th:object="${siteForm}">
+                <h2 class="h6 admin-card__title">Site</h2>
+                <div th:replace="~{admin/fields :: global-errors}"></div>
+                <div th:replace="~{admin/fields :: text('baseUrl', 'Canonical site address', 'e.g. https://rudra.example. Used for canonical URLs, Open Graph tags and the sitemap. Leave empty to use PORTFOLIO_BASE_URL.')}"></div>
+                <div th:replace="~{admin/fields :: checkbox('contactFormEnabled', 'Accept messages through the public contact form')}"></div>
+                <div th:replace="~{admin/fields :: checkbox('resumeEnabled', 'Offer a résumé (PDF) download on the public site')}"></div>
+                <button class="btn btn-primary mt-2" type="submit">Save site settings</button>
+            </form>
+        </div>
+        <div class="col-xl-6">
+            <form class="admin-card" method="post" th:action="@{/admin/settings/password}" th:object="${passwordForm}" autocomplete="off">
+                <h2 class="h6 admin-card__title">Change password</h2>
+                <div th:replace="~{admin/fields :: global-errors}"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="currentPassword">Current password</label>
+                    <input class="form-control" type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="newPassword">New password</label>
+                    <input class="form-control" type="password" id="newPassword" name="newPassword" autocomplete="new-password" required minlength="12" aria-describedby="pw-help">
+                    <div class="form-text" id="pw-help">At least 12 characters, mixing letters with digits or symbols.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="confirmPassword">Confirm new password</label>
+                    <input class="form-control" type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required>
+                </div>
+                <button class="btn btn-primary" type="submit">Change password</button>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

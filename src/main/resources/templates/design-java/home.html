@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-java/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1">
+    <!-- Hero: personal introduction and terminal only. -->
+    <section class="hero" aria-labelledby="hero-name">
+        <div class="page-shell">
+            <div class="row align-items-center gx-lg-5 gy-5">
+                <div class="col-lg-6 hero__intro">
+                    <p class="hero__role" th:if="${!#strings.isEmpty(profile.roleTitle)}">
+                        <span class="hero__role-syntax" aria-hidden="true">@Role(</span><span class="hero__role-title" th:text="${profile.roleTitle}">Java Backend Developer</span><span class="hero__role-syntax" aria-hidden="true">)</span>
+                    </p>
+                    <h1 id="hero-name" class="hero__name">
+                        <span class="hero__name-lead" th:if="${!#strings.isEmpty(profile.leadingName)}" th:text="${profile.leadingName}">Rudra Prasad</span>
+                        <span class="hero__name-final"><span th:text="${profile.finalName}">Acharya</span><span class="hero__name-dot" aria-hidden="true">.</span></span>
+                    </h1>
+                    <p class="hero__lead" th:text="${summary.introduction}">Introduction</p>
+                    <!-- Decorative request path: the backend layers a call travels through. -->
+                    <div class="flow zone-tech" aria-hidden="true">
+                        <span class="flow__node">request</span><span class="flow__edge"></span>
+                        <span class="flow__node">controller</span><span class="flow__edge"></span>
+                        <span class="flow__node">service</span><span class="flow__edge"></span>
+                        <span class="flow__node">repository</span><span class="flow__edge"></span>
+                        <span class="flow__node flow__node--store">database</span>
+                    </div>
+                </div>
+                <div class="col-lg-6 hero__console zone-tech">
+                    <div th:replace="~{fragments/common :: terminal(${terminal.promptUser + '@' + terminal.promptHost + ' — portfolio'}, null)}"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-featured zone-tech reveal" th:if="${!featured.isEmpty()}" aria-labelledby="featured-heading">
+        <div class="page-shell">
+            <div class="section-rule">
+                <h2 id="featured-heading" class="section-kicker">Selected work</h2>
+                <a class="link-quiet" th:href="@{/work}">All work →</a>
+            </div>
+            <ol class="featured-list">
+                <li th:each="project, st : ${featured}" class="featured-list__item reveal">
+                    <span class="featured-list__index" th:text="${#numbers.formatInteger(st.count, 2)}">01</span>
+                    <div>
+                        <h3 class="featured-list__title"><a th:href="@{${project.path}}" th:text="${project.title}">Project</a></h3>
+                        <p class="featured-list__summary" th:text="${project.summary}">Summary</p>
+                        <ul class="featured-list__stack" th:if="${!project.technologies.isEmpty()}" aria-label="Technologies">
+                            <li th:each="tech, ts : ${project.technologies}" th:if="${ts.index < 4}" th:text="${tech}">Java</li>
+                        </ul>
+                    </div>
+                </li>
+            </ol>
+        </div>
+    </section>
+</main>
+</body>
+</html>

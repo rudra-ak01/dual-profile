@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Technical profile', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <h1>Technical profile: <span th:text="${identity.label}">Identity</span></h1>
+        <p class="text-secondary">
+            Group competencies into categories. For each one, say honestly how it is supported:
+            practical experience, academic study, or currently learning. There are no progress bars or percentages.
+        </p>
+        <ul class="nav nav-tabs">
+            <li class="nav-item" th:each="t : ${identities}">
+                <a class="nav-link" th:classappend="${t == identity} ? 'active'" th:attr="aria-current=${t == identity} ? 'page'"
+                   th:href="@{/admin/skills/{k}(k=${t.assetKey})}" th:text="${t.label}">Identity</a>
+            </li>
+        </ul>
+    </header>
+
+    <form class="admin-card mb-4 row g-2 align-items-end" method="post"
+          th:action="@{/admin/skills/{k}/categories(k=${identity.assetKey})}" th:object="${categoryForm}">
+        <h2 class="h6 admin-card__title col-12">Add a category</h2>
+        <div class="col-md-4">
+            <label class="form-label" for="cat-name">Name</label>
+            <input class="form-control" id="cat-name" th:field="*{name}" maxlength="100" required>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label" for="cat-desc">Description (optional)</label>
+            <input class="form-control" id="cat-desc" th:field="*{description}" maxlength="400">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="cat-order">Order</label>
+            <input class="form-control" type="number" id="cat-order" th:field="*{displayOrder}" min="0" max="9999">
+        </div>
+        <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Add</button></div>
+    </form>
+
+    <p class="text-secondary" th:if="${categories.isEmpty()}">No categories yet for this identity.</p>
+
+    <section class="admin-card mb-4" th:each="cat : ${categories}" th:attr="aria-labelledby=${'cat-' + cat.id}">
+        <form class="row g-2 align-items-end mb-3" method="post"
+              th:action="@{/admin/skills/{k}/categories/{id}(k=${identity.assetKey},id=${cat.id})}">
+            <div class="col-md-4">
+                <label class="form-label small" th:for="${'cn-' + cat.id}">Category</label>
+                <input class="form-control fw-semibold" th:id="${'cn-' + cat.id}" name="name" th:value="${cat.name}" maxlength="100" required>
+                <h2 class="visually-hidden" th:id="${'cat-' + cat.id}" th:text="${cat.name}">Category</h2>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small" th:for="${'cd-' + cat.id}">Description</label>
+                <input class="form-control" th:id="${'cd-' + cat.id}" name="description" th:value="${cat.description}" maxlength="400">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small" th:for="${'co-' + cat.id}">Order</label>
+                <input class="form-control" type="number" th:id="${'co-' + cat.id}" name="displayOrder" th:value="${cat.displayOrder}" min="0" max="9999">
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button class="btn btn-outline-primary btn-sm" type="submit">Save</button>
+            </div>
+        </form>
+        <form method="post" class="mb-3" th:action="@{/admin/skills/{k}/categories/{id}/delete(k=${identity.assetKey},id=${cat.id})}">
+            <button class="btn btn-link btn-sm text-danger p-0" type="submit" data-confirm="Delete this category and all of its competencies?">Delete category</button>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead><tr><th scope="col">Competency</th><th scope="col">Basis</th><th scope="col">Context note</th><th scope="col">Order</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                <tr th:each="skill : ${cat.skills}">
+                    <td colspan="5" class="p-0">
+                        <form class="row g-1 align-items-center py-1 mx-0" method="post"
+                              th:action="@{/admin/skills/{k}/categories/{c}/skills/{s}(k=${identity.assetKey},c=${cat.id},s=${skill.id})}">
+                            <div class="col-md-3"><input class="form-control form-control-sm" name="name" th:value="${skill.name}" maxlength="100" required aria-label="Competency name"></div>
+                            <div class="col-md-3">
+                                <select class="form-select form-select-sm" name="evidenceLevel" aria-label="Basis">
+                                    <option th:each="lvl : ${evidenceLevels}" th:value="${lvl}" th:text="${lvl.label}" th:selected="${lvl == skill.evidenceLevel}">Practical</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3"><input class="form-control form-control-sm" name="contextNote" th:value="${skill.contextNote}" maxlength="300" aria-label="Context note"></div>
+                            <div class="col-md-1"><input class="form-control form-control-sm" type="number" name="displayOrder" th:value="${skill.displayOrder}" min="0" max="9999" aria-label="Order"></div>
+                            <div class="col-md-2 d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                                <button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="Delete this competency?"
+                                        th:formaction="@{/admin/skills/{k}/categories/{c}/skills/{s}/delete(k=${identity.assetKey},c=${cat.id},s=${skill.id})}">Delete</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <form class="row g-1 align-items-end" method="post"
+              th:action="@{/admin/skills/{k}/categories/{id}/skills(k=${identity.assetKey},id=${cat.id})}">
+            <div class="col-md-3">
+                <label class="form-label small" th:for="${'ns-' + cat.id}">New competency</label>
+                <input class="form-control form-control-sm" th:id="${'ns-' + cat.id}" name="name" maxlength="100" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small" th:for="${'nl-' + cat.id}">Basis</label>
+                <select class="form-select form-select-sm" th:id="${'nl-' + cat.id}" name="evidenceLevel" required>
+                    <option value="">Choose…</option>
+                    <option th:each="lvl : ${evidenceLevels}" th:value="${lvl}" th:text="${lvl.label}">Practical</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small" th:for="${'nn-' + cat.id}">Context note</label>
+                <input class="form-control form-control-sm" th:id="${'nn-' + cat.id}" name="contextNote" maxlength="300">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small" th:for="${'no-' + cat.id}">Order</label>
+                <input class="form-control form-control-sm" type="number" th:id="${'no-' + cat.id}" name="displayOrder" value="0" min="0" max="9999">
+            </div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit">Add</button></div>
+        </form>
+    </section>
+</section>
+</body>
+</html>

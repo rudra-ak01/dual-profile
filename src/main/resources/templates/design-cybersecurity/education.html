@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-cybersecurity/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--education">
+    <header class="page-band">
+        <div class="page-shell">
+            <p class="page-band__label">05 · Education</p>
+            <h1 class="page-band__title" data-decode>Academic background</h1>
+            <div class="page-band__intro" th:if="${!copy.educationIntro.isEmpty()}">
+                <p th:each="para : ${copy.educationIntro}" th:text="${para}">Intro</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-shell">
+        <p class="empty-note" th:if="${educationRecords.isEmpty()}">Academic details will be published here.</p>
+
+        <div class="edu-grid">
+            <article class="edu-card reveal" th:each="record : ${educationRecords}">
+                <p class="edu-card__period" th:if="${record.period}" th:text="${record.period}">2019 – 2023</p>
+                <h2 class="edu-card__title" th:text="${record.qualification}">Degree</h2>
+                <p class="edu-card__field" th:if="${record.fieldOfStudy}" th:text="${record.fieldOfStudy}">Field</p>
+                <p class="edu-card__inst">
+                    <span th:text="${record.institution}">Institution</span><span th:if="${record.location}" th:text="${', ' + record.location}">, Location</span>
+                </p>
+                <div class="prose edu-card__details" th:if="${!record.details.isEmpty()}">
+                    <p th:each="para : ${record.details}" th:text="${para}">Details</p>
+                </div>
+            </article>
+        </div>
+    </div>
+</main>
+</body>
+</html>

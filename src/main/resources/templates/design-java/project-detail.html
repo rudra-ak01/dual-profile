@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-java/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--case zone-tech">
+    <article class="page-shell">
+        <nav class="crumbs" aria-label="Breadcrumb">
+            <a th:href="@{/work}">Work</a> <span aria-hidden="true">/</span> <span aria-current="page" th:text="${project.title}">Project</span>
+        </nav>
+        <header class="case-head">
+            <h1 class="case-head__title" th:text="${project.title}">Project title</h1>
+            <p class="case-head__summary" th:text="${project.summary}">Summary</p>
+        </header>
+
+        <div class="row gx-lg-5 gy-4">
+            <aside class="col-lg-4 order-lg-2">
+                <dl class="case-meta">
+                    <div th:if="${!project.technologies.isEmpty()}">
+                        <dt>Stack</dt>
+                        <dd><ul class="tech-list"><li th:each="tech : ${project.technologies}" th:text="${tech}">Java</li></ul></dd>
+                    </div>
+                    <div th:if="${project.repositoryUrl}">
+                        <dt>Repository</dt>
+                        <dd><a th:href="${project.repositoryUrl}" target="_blank" rel="noopener noreferrer">View source ↗</a></dd>
+                    </div>
+                    <div th:if="${project.liveUrl}">
+                        <dt>Live</dt>
+                        <dd><a th:href="${project.liveUrl}" target="_blank" rel="noopener noreferrer">Open the demo ↗</a></dd>
+                    </div>
+                    <div>
+                        <dt>Last updated</dt>
+                        <dd><time th:attr="datetime=${project.updatedAt}" th:text="${updatedLabel}">2026</time></dd>
+                    </div>
+                </dl>
+            </aside>
+
+            <div class="col-lg-8 order-lg-1 case-body">
+                <section class="case-section reveal" th:each="section : ${sections}" th:id="${section.anchor}">
+                    <h2 class="case-section__title" th:text="${section.title}">Section</h2>
+                    <div class="prose"><p th:each="para : ${section.paragraphs}" th:text="${para}">Paragraph</p></div>
+                </section>
+                <p class="empty-note" th:if="${sections.isEmpty() and project.images.isEmpty()}">The full write-up for this project is in progress.</p>
+
+                <section class="case-gallery" th:if="${!project.images.isEmpty()}" aria-label="Screenshots and diagrams">
+                    <figure class="case-figure reveal" th:each="image : ${project.images}">
+                        <img class="treated-image" th:src="@{${image.url}}" th:alt="${image.alt}"
+                             th:attr="width=${image.width},height=${image.height}" loading="lazy" decoding="async">
+                        <figcaption th:if="${image.caption}" th:text="${image.caption}">Caption</figcaption>
+                    </figure>
+                </section>
+            </div>
+        </div>
+
+        <p class="case-back"><a class="link-arrow link-arrow--back" th:href="@{/work}">Back to all work</a></p>
+    </article>
+</main>
+</body>
+</html>

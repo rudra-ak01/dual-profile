@@ -1,0 +1,110 @@
+name: build-test-deploy
+
+# Every push to main is built and fully tested; only a green build is deployed.
+# Pull requests are built and tested, never deployed.
+# AWS access uses GitHub OIDC (no stored keys). Setup: AWS-DEPLOYMENT.md §16.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'production-deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '25'
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build and run all JUnit tests
+        run: mvn -B -ntp clean verify
+
+      - name: Frontend terminal tests
+        run: node --test src/test/js/terminal-core.test.mjs
+
+      - name: Check server scripts
+        run: |
+          bash -n deploy/server/bootstrap.sh deploy/server/bin/*.sh
+          shellcheck -S warning deploy/server/bootstrap.sh deploy/server/bin/*.sh
+          for f in deploy/aws/*.json deploy/server/config/*.json; do python3 -m json.tool "$f" > /dev/null; done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-jar
+          path: target/portfolio-*.jar
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      id-token: write      # lets the job request the OIDC token
+      contents: read
+    env:
+      INSTANCE_ID: ${{ vars.INSTANCE_ID }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-jar
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-duration-seconds: 900
+
+      - name: Upload release to S3
+        run: |
+          RELEASE="portfolio-${GITHUB_SHA::12}.jar"
+          JAR=$(ls portfolio-*.jar | head -n 1)
+          aws s3 cp "$JAR" "s3://${{ vars.ARTIFACT_BUCKET }}/releases/$RELEASE" --only-show-errors
+          echo "RELEASE=$RELEASE" >> "$GITHUB_ENV"
+
+      - name: Activate on the server (SSM Run Command)
+        run: |
+          CMD_ID=$(aws ssm send-command \
+            --document-name Portfolio-Deploy \
+            --instance-ids "$INSTANCE_ID" \
+            --parameters "release=$RELEASE" \
+            --comment "deploy ${GITHUB_SHA::12}" \
+            --query Command.CommandId --output text)
+          echo "SSM command: $CMD_ID"
+          STATUS=Pending
+          for _ in $(seq 1 100); do                 # up to ~8 minutes
+            sleep 5
+            STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
+                       --query Status --output text 2>/dev/null || echo Pending)
+            case "$STATUS" in Success|Failed|Cancelled|TimedOut|Undeliverable|Terminated) break ;; esac
+          done
+          echo "::group::Server output"
+          aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text || true
+          echo "::endgroup::"
+          echo "Final status: $STATUS"
+          [ "$STATUS" = "Success" ]
+
+      - name: Summary
+        if: success()
+        run: echo "Deployed \`$RELEASE\` to production." >> "$GITHUB_STEP_SUMMARY"

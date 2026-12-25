@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-java/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--education">
+    <div class="page-shell">
+        <header class="page-head">
+            <p class="page-head__eyebrow">Education</p>
+            <h1 class="page-head__title">Where I studied</h1>
+            <div class="page-head__intro" th:if="${!copy.educationIntro.isEmpty()}">
+                <p th:each="para : ${copy.educationIntro}" th:text="${para}">Intro</p>
+            </div>
+        </header>
+
+        <p class="empty-note" th:if="${educationRecords.isEmpty()}">Academic details will be added here soon.</p>
+
+        <div class="ledger" th:if="${!educationRecords.isEmpty()}">
+            <article class="ledger__row reveal" th:each="record : ${educationRecords}">
+                <p class="ledger__years" th:text="${record.period}">2019 – 2023</p>
+                <div class="ledger__body">
+                    <h2 class="ledger__title">
+                        <span th:text="${record.qualification}">Degree</span><span th:if="${record.fieldOfStudy}" th:text="${', ' + record.fieldOfStudy}">, Field</span>
+                    </h2>
+                    <p class="ledger__meta">
+                        <span th:text="${record.institution}">Institution</span>
+                        <span th:if="${record.location}" th:text="${'· ' + record.location}">· Location</span>
+                    </p>
+                    <div class="prose" th:if="${!record.details.isEmpty()}">
+                        <p th:each="para : ${record.details}" th:text="${para}">Details</p>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</main>
+</body>
+</html>

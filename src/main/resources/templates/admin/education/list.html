@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Education', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h1>Education</h1>
+            <p class="text-secondary">Shared, verified academic records.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/education/new}">Add education</a>
+    </header>
+    <div class="admin-card">
+        <p class="text-secondary mb-0" th:if="${records.isEmpty()}">No education records yet.</p>
+        <div class="table-responsive" th:unless="${records.isEmpty()}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th scope="col">Qualification</th><th scope="col">Years</th><th scope="col">Shown in</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${records}">
+                    <td><strong th:text="${e.qualification}">Degree</strong><div class="small text-secondary" th:text="${e.institution}">Institution</div></td>
+                    <td class="small" th:text="${(e.startYear != null ? e.startYear : '?') + ' – ' + (e.endYear != null ? e.endYear : '')}">years</td>
+                    <td class="small">
+                        <span class="badge text-bg-light border" th:if="${e.showInJava}">Java</span>
+                        <span class="badge text-bg-light border" th:if="${e.showInSecurity}">Security</span>
+                    </td>
+                    <td><span class="status" th:classappend="${e.published} ? 'status--published' : 'status--available'" th:text="${e.published} ? 'Published' : 'Hidden'">Published</span></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/education/{id}(id=${e.id})}">Edit</a>
+                        <form class="d-inline" method="post" th:action="@{/admin/education/{id}/delete(id=${e.id})}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="Delete this education record?">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

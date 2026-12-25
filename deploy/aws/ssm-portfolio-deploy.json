@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "2.2",
+  "description": "Activate a portfolio release from S3 (pre-deploy dump, health check, automatic rollback)",
+  "parameters": {
+    "release": {
+      "type": "String",
+      "description": "Release file name under releases/ in the artifacts bucket",
+      "allowedPattern": "^portfolio-[A-Za-z0-9-]{1,40}\\.jar$"
+    }
+  },
+  "mainSteps": [
+    {
+      "action": "aws:runShellScript",
+      "name": "deploy",
+      "inputs": {
+        "timeoutSeconds": "600",
+        "runCommand": ["/opt/portfolio/bin/deploy.sh '{{ release }}'"]
+      }
+    }
+  ]
+}

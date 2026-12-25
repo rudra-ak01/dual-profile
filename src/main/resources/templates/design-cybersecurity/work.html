@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-cybersecurity/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--work zone-sec">
+    <header class="page-band">
+        <div class="page-shell">
+            <p class="page-band__label">03 · Security Work</p>
+            <h1 class="page-band__title" data-decode>Projects and research</h1>
+            <div class="page-band__intro" th:if="${!copy.workIntro.isEmpty()}">
+                <p th:each="para : ${copy.workIntro}" th:text="${para}">Intro</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-shell">
+        <p class="empty-note" th:if="${projects.isEmpty()}">Write-ups of security projects are in preparation and will be published here.</p>
+
+        <div class="case-grid case-grid--wide">
+            <article class="case-card reveal" th:each="project, st : ${projects}">
+                <figure class="case-card__cover" th:if="${project.cover != null}">
+                    <img class="treated-image" th:src="@{${project.cover.url}}" th:alt="${project.cover.alt}"
+                         th:attr="width=${project.cover.width},height=${project.cover.height}" loading="lazy" decoding="async">
+                </figure>
+                <div class="case-card__preview" th:if="${project.cover == null}" aria-hidden="true">
+                    <svg class="case-card__shield" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                    <ul class="case-card__preview-stack" th:if="${!project.technologies.isEmpty()}">
+                        <li th:each="tech, ts : ${project.technologies}" th:if="${ts.index < 3}" th:text="${tech}">Java</li>
+                    </ul>
+                </div>
+                <p class="case-card__id" th:text="${'CASE ' + #numbers.formatInteger(st.count, 2)}">CASE 01</p>
+                <h2 class="case-card__title"><a th:href="@{${project.path}}" th:text="${project.title}">Project</a></h2>
+                <p class="case-card__summary" th:text="${project.summary}">Summary</p>
+                <dl class="case-card__meta" th:if="${!project.technologies.isEmpty()}">
+                    <dt>Stack</dt>
+                    <dd th:text="${#strings.listJoin(project.technologies, ' · ')}">Java · Spring</dd>
+                </dl>
+                <p class="case-card__links">
+                    <a th:href="@{${project.path}}">Open case file<span class="visually-hidden" th:text="${': ' + project.title}"></span></a>
+                    <a th:if="${project.repositoryUrl}" th:href="${project.repositoryUrl}" target="_blank" rel="noopener noreferrer">Source ↗</a>
+                </p>
+            </article>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title th:text="${status == 404} ? 'Page not found' : 'Something went wrong'">Error</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+</head>
+<body class="error-page">
+<main class="page-shell">
+    <p class="error-page__code font-mono" th:text="${status}">404</p>
+    <h1 th:text="${status == 404} ? 'That page does not exist.' : 'Something went wrong on my side.'">That page does not exist.</h1>
+    <p th:if="${status == 404}">The address may have changed, or the link was mistyped.</p>
+    <p th:unless="${status == 404}">Please try again in a moment.</p>
+    <p><a th:href="@{/}">Return to the home page</a></p>
+</main>
+</body>
+</html>

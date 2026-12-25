@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-java/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--tech zone-tech">
+    <div class="page-shell">
+        <header class="page-head">
+            <p class="page-head__eyebrow">Technical Profile</p>
+            <h1 class="page-head__title">What I work with</h1>
+            <div class="page-head__intro" th:if="${!copy.technicalProfileIntro.isEmpty()}">
+                <p th:each="para : ${copy.technicalProfileIntro}" th:text="${para}">Intro</p>
+            </div>
+        </header>
+
+        <p class="empty-note" th:if="${categories.isEmpty()}">The technical profile is being prepared.</p>
+
+        <th:block th:if="${!categories.isEmpty()}">
+            <dl class="evidence-key" aria-label="How each entry is supported">
+                <div th:each="level : ${evidenceLevels}">
+                    <dt><span class="evidence-dot" th:classappend="${'evidence-dot--' + level.key}" aria-hidden="true"></span><span th:text="${level.label}">Practical</span></dt>
+                </div>
+            </dl>
+
+            <div class="index-grid">
+                <section class="index-card reveal" th:each="category : ${categories}" th:attr="aria-labelledby=${'cat-' + categoryStat.index}"
+                         th:classappend="${#strings.containsIgnoreCase(category.name, 'secur')} ? 'zone-sec'">
+                    <h2 class="index-card__title" th:id="${'cat-' + categoryStat.index}" th:text="${category.name}">Category</h2>
+                    <p class="index-card__desc" th:if="${category.description}" th:text="${category.description}">Description</p>
+                    <ul class="index-card__list">
+                        <li th:each="skill : ${category.skills}">
+                            <span class="index-card__skill" th:text="${skill.name}">Java</span>
+                            <span class="evidence-tag" th:classappend="${'evidence-tag--' + skill.evidenceKey}">
+                                <span class="evidence-dot" th:classappend="${'evidence-dot--' + skill.evidenceKey}" aria-hidden="true"></span>
+                                <span th:text="${skill.evidence}">Practical experience</span>
+                            </span>
+                            <span class="index-card__note" th:if="${skill.note}" th:text="${skill.note}">Note</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </th:block>
+    </div>
+</main>
+</body>
+</html>

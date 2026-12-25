@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-java/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--work zone-tech">
+    <div class="page-shell">
+        <header class="page-head">
+            <p class="page-head__eyebrow">Work</p>
+            <h1 class="page-head__title">Things I've built</h1>
+            <div class="page-head__intro" th:if="${!copy.workIntro.isEmpty()}">
+                <p th:each="para : ${copy.workIntro}" th:text="${para}">Intro</p>
+            </div>
+        </header>
+
+        <p class="empty-note" th:if="${projects.isEmpty()}">Case studies are being written up and will be published here.</p>
+
+        <div class="casebook">
+            <article class="casebook__entry reveal" th:each="project, st : ${projects}"
+                     th:classappend="'has-cover'">
+                <span class="casebook__index" aria-hidden="true" th:text="${#numbers.formatInteger(st.count, 2)}">01</span>
+                <div class="casebook__text">
+                    <h2 class="casebook__title">
+                        <a th:href="@{${project.path}}" th:text="${project.title}">Project title</a>
+                    </h2>
+                    <p class="casebook__summary" th:text="${project.summary}">Summary</p>
+                    <ul class="tech-list" th:if="${!project.technologies.isEmpty()}" aria-label="Technologies">
+                        <li th:each="tech : ${project.technologies}" th:text="${tech}">Java</li>
+                    </ul>
+                    <p class="casebook__links">
+                        <a class="link-arrow" th:href="@{${project.path}}">Read the case study<span class="visually-hidden" th:text="${': ' + project.title}"></span></a>
+                        <a class="link-quiet" th:if="${project.repositoryUrl}" th:href="${project.repositoryUrl}" target="_blank" rel="noopener noreferrer">Source</a>
+                    </p>
+                </div>
+                <figure class="casebook__cover" th:if="${project.cover != null}">
+                    <img class="treated-image" th:src="@{${project.cover.url}}" th:alt="${project.cover.alt}"
+                         th:attr="width=${project.cover.width},height=${project.cover.height}" loading="lazy" decoding="async">
+                </figure>
+                <!-- Generated preview from the project's own data when no cover image exists. -->
+                <div class="casebook__preview code-window" th:if="${project.cover == null}" aria-hidden="true">
+                    <div class="code-window__bar"><span class="code-window__dots"><span></span><span></span><span></span></span><span class="code-window__file" th:text="${project.slug}">project</span></div>
+                    <div class="code-window__body">
+                        <p><span class="tok-key">project</span><span class="tok-punc">:</span> <span class="tok-str" th:text="${'&quot;' + project.title + '&quot;'}">"Title"</span></p>
+                        <p th:if="${!project.technologies.isEmpty()}"><span class="tok-key">stack</span><span class="tok-punc">:</span></p>
+                        <p class="code-window__indent" th:each="tech, ts : ${project.technologies}" th:if="${ts.index < 5}"><span class="tok-punc">- </span><span class="tok-val" th:text="${tech}">Java</span></p>
+                    </div>
+                    <span class="code-window__index" th:text="${#numbers.formatInteger(st.count, 2)}">01</span>
+                </div>
+            </article>
+        </div>
+    </div>
+</main>
+</body>
+</html>

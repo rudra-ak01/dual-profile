@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Education record', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <p class="small mb-1"><a th:href="@{/admin/education}">← Education</a></p>
+        <h1 th:text="${recordId != null} ? 'Edit education' : 'Add education'">Education</h1>
+    </header>
+    <form class="admin-card" method="post"
+          th:action="${recordId != null} ? @{/admin/education/{id}(id=${recordId})} : @{/admin/education/new}"
+          th:object="${educationForm}">
+        <div th:replace="~{admin/fields :: global-errors}"></div>
+        <input type="hidden" th:field="*{version}">
+        <div class="row g-3">
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('qualification', 'Qualification', 'e.g. Bachelor of Technology')}"></div></div>
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('fieldOfStudy', 'Field of study (optional)', null)}"></div></div>
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('institution', 'Institution', null)}"></div></div>
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('location', 'Location (optional)', null)}"></div></div>
+            <div class="col-md-3">
+                <label class="form-label" for="startYear">Start year</label>
+                <input class="form-control" type="number" id="startYear" th:field="*{startYear}" min="1950" max="2100" th:classappend="${#fields.hasErrors('startYear')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{startYear}">Error</div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="endYear">End year</label>
+                <input class="form-control" type="number" id="endYear" th:field="*{endYear}" min="1950" max="2100" th:classappend="${#fields.hasErrors('endYear')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{endYear}">Error</div>
+            </div>
+        </div>
+        <div th:replace="~{admin/fields :: textarea('details', 'Details (optional)', 4, 'Relevant coursework, projects or results, only if accurate.')}"></div>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3"><div th:replace="~{admin/fields :: number('displayOrder', 'Display order', null)}"></div></div>
+            <div class="col-md-9 pb-3">
+                <div th:replace="~{admin/fields :: checkbox('showInJava', 'Show on the Java Backend identity')}"></div>
+                <div th:replace="~{admin/fields :: checkbox('showInSecurity', 'Show on the Cybersecurity identity')}"></div>
+                <div th:replace="~{admin/fields :: checkbox('published', 'Published')}"></div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+</section>
+</body>
+</html>

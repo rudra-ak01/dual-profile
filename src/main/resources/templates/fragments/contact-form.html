@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Shared contact form markup; each identity wraps and styles it differently. -->
+<th:block th:fragment="form">
+    <div class="alert alert-success" role="status" th:if="${contactSent}">
+        Thank you — your message has been received. I'll reply as soon as I can.
+    </div>
+    <div class="alert alert-warning" role="alert" th:if="${contactError}" th:text="${contactError}">Error</div>
+
+    <form th:if="${contact.formEnabled}" class="contact-form" method="post" th:action="@{/contact}"
+          th:object="${contactForm}" novalidate>
+        <input type="hidden" name="formToken" th:value="${formToken}">
+        <div class="hp-field" aria-hidden="true">
+            <label for="website">Leave this field empty</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="name">Your name</label>
+                <input class="form-control" id="name" type="text" th:field="*{name}" maxlength="100" autocomplete="name" required
+                       th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" th:attr="aria-describedby=${#fields.hasErrors('name')} ? 'name-error'">
+                <div class="invalid-feedback" id="name-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="email">Email</label>
+                <input class="form-control" id="email" type="email" th:field="*{email}" maxlength="160" autocomplete="email" required
+                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" th:attr="aria-describedby=${#fields.hasErrors('email')} ? 'email-error'">
+                <div class="invalid-feedback" id="email-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="subject">Subject</label>
+                <input class="form-control" id="subject" type="text" th:field="*{subject}" maxlength="150" required
+                       th:classappend="${#fields.hasErrors('subject')} ? 'is-invalid'" th:attr="aria-describedby=${#fields.hasErrors('subject')} ? 'subject-error'">
+                <div class="invalid-feedback" id="subject-error" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}">Error</div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="message">Message</label>
+                <textarea class="form-control" id="message" rows="6" th:field="*{message}" maxlength="5000" required
+                          data-maxlength-counter="message-count"
+                          th:classappend="${#fields.hasErrors('message')} ? 'is-invalid'"
+                          th:attr="aria-describedby=${#fields.hasErrors('message')} ? 'message-error message-count' : 'message-count'"></textarea>
+                <div class="form-text" id="message-count" aria-live="off"></div>
+                <div class="invalid-feedback" id="message-error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}">Error</div>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn contact-submit">Send message</button>
+            </div>
+        </div>
+    </form>
+    <p class="empty-note" th:unless="${contact.formEnabled}">The contact form is currently closed.</p>
+</th:block>
+</html>

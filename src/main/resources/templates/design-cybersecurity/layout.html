@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content)">
+<head th:replace="~{fragments/common :: head}"></head>
+<body class="sec-site"
+      th:attr="data-theme=${design.theme.key},data-layout=${design.layoutWidth.key},data-motion=${design.motion.key},data-nav-indicator=${design.navIndicator.key},data-image=${design.imageTreatment.key}">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" th:attr="data-sticky=${design.navSticky}" data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg site-nav page-shell" aria-label="Primary">
+        <a class="wordmark navbar-brand" th:href="@{/}">
+            <span class="wordmark__mark" aria-hidden="true"></span>
+            <span class="wordmark__text" th:text="${#strings.toLowerCase(#strings.replace(profile.fullName, ' ', '.'))}">rudra.prasad.acharya</span>
+            <span class="visually-hidden" th:text="${profile.fullName}">Rudra Prasad Acharya</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-menu"
+                aria-controls="site-menu" aria-expanded="false" aria-label="Toggle navigation" data-nav-toggle>
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="site-menu">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item" th:each="item : ${nav}">
+                    <a class="nav-link" th:href="@{${item.path}}" th:text="${item.label}"
+                       th:attr="aria-current=${item.key == activePage} ? 'page'">Link</a>
+                </li>
+                <li class="nav-item" th:if="${resumeEnabled}">
+                    <a class="nav-link nav-link--resume" th:href="@{/resume.pdf}" th:attr="download=${resumeFileName}"
+                       aria-label="Download résumé (PDF)">Résumé <span class="nav-link__hint" aria-hidden="true">PDF</span></a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+</header>
+
+<main id="main" tabindex="-1" th:replace="${content}"></main>
+
+<footer class="site-footer">
+    <div class="page-shell site-footer__inner">
+        <p class="site-footer__name"><span th:text="${profile.fullName}">Rudra Prasad Acharya</span> · &copy; <span data-current-year>2026</span></p>
+        <ul class="site-footer__links" th:if="${!socialProfiles.isEmpty()}">
+            <li th:each="link : ${socialProfiles}">
+                <a th:href="${link.url}" th:text="${link.label}" rel="me noopener noreferrer" target="_blank">Profile</a>
+            </li>
+        </ul>
+    </div>
+</footer>
+
+<div th:replace="~{fragments/common :: preview-banner}"></div>
+<th:block th:replace="~{fragments/common :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Shared public fragments. Everything here reads only the rendered identity's
+  model (ctx, design, meta, profile), so the inactive identity never leaks into
+  the page head or markup.
+-->
+
+<head th:fragment="head">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${meta.title}">Rudra Prasad Acharya</title>
+    <meta name="description" th:content="${meta.description}">
+    <link rel="canonical" th:href="${meta.canonicalUrl}">
+    <meta name="robots" th:if="${meta.noindex}" content="noindex, nofollow">
+    <meta name="author" th:content="${meta.siteName}">
+    <meta name="theme-color" content="#100F1D">
+
+    <meta property="og:type" th:content="${meta.ogType}">
+    <meta property="og:title" th:content="${meta.title}">
+    <meta property="og:description" th:content="${meta.description}">
+    <meta property="og:url" th:content="${meta.canonicalUrl}">
+    <meta property="og:site_name" th:content="${meta.siteName}">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:image" th:if="${meta.imageUrl}" th:content="${meta.imageUrl}">
+    <meta name="twitter:card" th:content="${meta.imageUrl != null} ? 'summary_large_image' : 'summary'">
+    <meta name="twitter:title" th:content="${meta.title}">
+    <meta name="twitter:description" th:content="${meta.description}">
+    <meta name="twitter:image" th:if="${meta.imageUrl}" th:content="${meta.imageUrl}">
+
+    <link rel="icon" type="image/svg+xml" th:href="${ctx.java} ? @{/images/mark-java.svg} : @{/images/mark-cybersecurity.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" th:href="${design.fontStylesheetUrl}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:if="${ctx.java}" th:href="@{/css/java-design.css}">
+    <link rel="stylesheet" th:unless="${ctx.java}" th:href="@{/css/cybersecurity-design.css}">
+    <script type="application/ld+json" th:if="${meta.jsonLd != null}" th:utext="${meta.jsonLd}"></script>
+</head>
+
+<!-- Interactive terminal. All presentation values come from approved configuration. -->
+<div th:fragment="terminal(title, badge)" class="terminal" data-terminal-root
+     role="region" aria-label="Interactive portfolio terminal"
+     th:attr="data-prompt-user=${terminal.promptUser},data-prompt-host=${terminal.promptHost},data-welcome=${terminal.welcomeMessage},data-animate=${terminal.animateWelcome},data-api-base=@{/api/public/portfolio}">
+    <div class="terminal__bar" aria-hidden="true">
+        <span class="terminal__dots"><span></span><span></span><span></span></span>
+        <span class="terminal__title" th:text="${title}">terminal</span>
+        <span class="terminal__badge" th:if="${badge}" th:text="${badge}">read-only</span>
+    </div>
+    <div class="terminal__screen" data-terminal-screen>
+        <div class="terminal__output" data-terminal-output></div>
+        <div class="terminal__input-row" data-terminal-input-row>
+            <span class="terminal__prompt" data-terminal-prompt aria-hidden="true" th:text="${terminal.promptUser + '@' + terminal.promptHost + ':~$'}">guest@portfolio:~$</span>
+            <div class="terminal__field" data-terminal-field>
+                <span class="terminal__mirror" aria-hidden="true"><span data-mirror-before></span><span class="terminal__cursor" data-mirror-cursor>&nbsp;</span><span data-mirror-after></span></span>
+                <label class="visually-hidden" for="terminal-input">Type a terminal command, for example help, then press Enter</label>
+                <input id="terminal-input" class="terminal__input" type="text" data-terminal-input
+                       maxlength="64" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+                       enterkeyhint="go" inputmode="text" aria-describedby="terminal-hint">
+            </div>
+        </div>
+    </div>
+    <div class="terminal__suggestions">
+        <span class="terminal__suggestions-label" id="terminal-hint">Try</span>
+        <button type="button" class="terminal__chip" data-terminal-command="help">help</button>
+        <button type="button" class="terminal__chip" data-terminal-command="whoami">whoami</button>
+        <button type="button" class="terminal__chip" data-terminal-command="about">about</button>
+        <button type="button" class="terminal__chip" data-terminal-command="projects">projects</button>
+        <button type="button" class="terminal__chip" data-terminal-command="skills">skills</button>
+        <button type="button" class="terminal__chip" data-terminal-command="contact">contact</button>
+    </div>
+    <div class="visually-hidden" role="status" aria-live="polite" data-terminal-announcer></div>
+    <noscript><p class="p-3 m-0">The interactive terminal needs JavaScript. Every section is also available from the navigation above.</p></noscript>
+</div>
+
+<!-- Shown only to an authenticated administrator who started a preview. -->
+<div th:fragment="preview-banner" th:if="${ctx.preview}" class="preview-banner" role="status">
+    <span>
+        <strong>Admin preview</strong> ·
+        <span th:text="${ctx.identity.label}">Identity</span><span th:if="${ctx.draftDesign}"> with draft design</span>.
+        Visitors still see the published identity.
+    </span>
+    <span class="d-flex gap-2">
+        <a class="btn btn-outline-light" th:href="@{/admin/identity}">Back to dashboard</a>
+        <form method="post" th:action="@{/admin/identity/preview/cancel}">
+            <button type="submit" class="btn btn-warning">Exit preview</button>
+        </form>
+    </span>
+</div>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}" defer></script>
+    <script th:src="@{/js/common.js}" defer></script>
+    <script th:unless="${ctx.java}" th:src="@{/js/cybersecurity-motion.js}" defer></script>
+    <th:block th:if="${activePage == 'home'}">
+        <script th:src="@{/js/terminal-core.js}" defer></script>
+        <script th:if="${ctx.java}" th:src="@{/js/java-terminal.js}" defer></script>
+        <script th:unless="${ctx.java}" th:src="@{/js/cybersecurity-terminal.js}" defer></script>
+    </th:block>
+</th:block>
+</html>

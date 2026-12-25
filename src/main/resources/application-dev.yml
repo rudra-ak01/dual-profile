@@ -1,0 +1,13 @@
+# Local development profile: SPRING_PROFILES_ACTIVE=dev
+spring:
+  thymeleaf:
+    cache: false
+  web:
+    resources:
+      chain:
+        cache: false
+      cache:
+        period: 0
+logging:
+  level:
+    dev.rudra.portfolio: DEBUG

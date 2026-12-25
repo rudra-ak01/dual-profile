@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Projects', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div>
+                <h1>Projects</h1>
+                <p class="text-secondary">Each identity has its own projects. Only published projects appear publicly, featured ones first.</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/admin/projects/{k}/new(k=${identity.assetKey})}"
+               th:text="${'New ' + identity.label + ' project'}">New project</a>
+        </div>
+        <ul class="nav nav-tabs">
+            <li class="nav-item" th:each="t : ${identities}">
+                <a class="nav-link" th:classappend="${t == identity} ? 'active'" th:attr="aria-current=${t == identity} ? 'page'"
+                   th:href="@{/admin/projects/{k}(k=${t.assetKey})}" th:text="${t.label}">Identity</a>
+            </li>
+        </ul>
+    </header>
+
+    <div class="admin-card">
+        <p class="text-secondary mb-0" th:if="${projects.isEmpty()}">No projects yet. Add only real projects, using details from the repository or your own documentation.</p>
+        <div class="table-responsive" th:unless="${projects.isEmpty()}">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr><th scope="col">Order</th><th scope="col">Title</th><th scope="col">Status</th><th scope="col">Images</th><th scope="col">Updated</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${projects}">
+                    <td th:text="${p.displayOrder}">0</td>
+                    <td>
+                        <a th:href="@{/admin/projects/{k}/{id}(k=${identity.assetKey},id=${p.id})}" th:text="${p.title}">Title</a>
+                        <span class="badge text-bg-light border ms-1" th:if="${p.featured}">featured</span>
+                        <div class="small text-secondary font-monospace" th:text="${'/work/' + p.slug}">/work/slug</div>
+                    </td>
+                    <td><span class="status" th:classappend="${p.published} ? 'status--published' : 'status--available'" th:text="${p.published} ? 'Published' : 'Draft'">Draft</span></td>
+                    <td th:text="${p.images.size()}">0</td>
+                    <td class="small" th:text="${@fmt.utc(p.updatedAt)}">date</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/projects/{k}/{id}(k=${identity.assetKey},id=${p.id})}">Edit<span class="visually-hidden" th:text="${' ' + p.title}"></span></a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

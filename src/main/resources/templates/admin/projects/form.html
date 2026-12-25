@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Project', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <p class="small mb-1"><a th:href="@{/admin/projects/{k}(k=${identity.assetKey})}" th:text="${'← ' + identity.label + ' projects'}">Back</a></p>
+        <h1 th:text="${project != null} ? ${'Edit: ' + project.title} : 'New project'">Project</h1>
+        <p class="text-secondary">Case studies show only the sections you fill in. Describe what really exists; leave the rest empty.</p>
+    </header>
+
+    <form class="admin-card mb-4" method="post"
+          th:action="${project != null} ? @{/admin/projects/{k}/{id}(k=${identity.assetKey},id=${project.id})} : @{/admin/projects/{k}/new(k=${identity.assetKey})}"
+          th:object="${projectForm}">
+        <div th:replace="~{admin/fields :: global-errors}"></div>
+        <input type="hidden" th:field="*{version}">
+        <div class="row g-3">
+            <div class="col-md-8"><div th:replace="~{admin/fields :: text('title', 'Title', null)}"></div></div>
+            <div class="col-md-4"><div th:replace="~{admin/fields :: text('slug', 'URL slug', 'Lowercase words with hyphens; becomes /work/your-slug')}"></div></div>
+        </div>
+        <div th:replace="~{admin/fields :: textarea('summary', 'Summary (max 400 characters)', 2, 'One or two sentences used in lists, the terminal and search results.')}"></div>
+        <div th:replace="~{admin/fields :: text('technologies', 'Technologies', 'Comma separated, e.g. Java 21, Spring Boot, MySQL')}"></div>
+        <div class="row g-3">
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('repositoryUrl', 'Repository URL (optional)', null)}"></div></div>
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('liveUrl', 'Live demo URL (optional)', null)}"></div></div>
+        </div>
+
+        <h2 class="h6 admin-card__title mt-3">Case study</h2>
+        <div th:replace="~{admin/fields :: textarea('problemStatement', 'Problem statement', 4, null)}"></div>
+        <div th:replace="~{admin/fields :: textarea('motivation', 'Motivation', 3, null)}"></div>
+        <div th:replace="~{admin/fields :: textarea('architecture', 'Architecture', 5, null)}"></div>
+        <div th:replace="~{admin/fields :: textarea('implementationDetails', 'Implementation details', 5, null)}"></div>
+        <div th:replace="~{admin/fields :: textarea('challenges', 'Challenges', 4, null)}"></div>
+        <div th:replace="~{admin/fields :: textarea('engineeringDecisions', 'Engineering decisions', 4, null)}"></div>
+        <div th:replace="~{admin/fields :: textarea('outcomes', 'Verified outcomes', 3, 'Only results you can back up.')}"></div>
+
+        <h2 class="h6 admin-card__title mt-3">Publishing</h2>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3"><div th:replace="~{admin/fields :: number('displayOrder', 'Display order', 'Lower numbers first')}"></div></div>
+            <div class="col-md-9 pb-3">
+                <div th:replace="~{admin/fields :: checkbox('featured', 'Featured (listed first, and on the home page)')}"></div>
+                <div th:replace="~{admin/fields :: checkbox('published', 'Published (visible to visitors)')}"></div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Save project</button>
+    </form>
+
+    <th:block th:if="${project != null}">
+        <section id="images" class="admin-card mb-4" aria-labelledby="images-heading">
+            <h2 class="h6 admin-card__title" id="images-heading">Screenshots &amp; diagrams</h2>
+            <p class="small text-secondary">Upload only real screenshots or diagrams of this project. PNG, JPEG, GIF or WebP up to 5 MB; content is verified and files are renamed on upload.</p>
+
+            <div class="image-grid" th:unless="${project.images.isEmpty()}">
+                <article class="image-tile" th:each="img : ${project.images}">
+                    <img th:src="@{${img.mediaAsset.publicUrl}}" th:alt="${img.altText}" loading="lazy">
+                    <form method="post" th:action="@{/admin/projects/{k}/{id}/images/{img}(k=${identity.assetKey},id=${project.id},img=${img.id})}">
+                        <label class="form-label small" th:for="${'alt-' + img.id}">Alternative text</label>
+                        <input class="form-control form-control-sm mb-2" th:id="${'alt-' + img.id}" name="altText" th:value="${img.altText}" maxlength="255" required>
+                        <label class="form-label small" th:for="${'cap-' + img.id}">Caption</label>
+                        <input class="form-control form-control-sm mb-2" th:id="${'cap-' + img.id}" name="caption" th:value="${img.caption}" maxlength="255">
+                        <label class="form-label small" th:for="${'ord-' + img.id}">Order</label>
+                        <input class="form-control form-control-sm mb-2" type="number" min="0" max="999" th:id="${'ord-' + img.id}" name="displayOrder" th:value="${img.displayOrder}">
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Save details</button>
+                    </form>
+                    <form method="post" enctype="multipart/form-data" class="mt-2"
+                          th:action="@{/admin/projects/{k}/{id}/images/{img}/replace(k=${identity.assetKey},id=${project.id},img=${img.id})}">
+                        <label class="form-label small" th:for="${'rep-' + img.id}">Replace file</label>
+                        <input class="form-control form-control-sm mb-2" type="file" th:id="${'rep-' + img.id}" name="file" accept="image/png,image/jpeg,image/gif,image/webp" required>
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Replace</button>
+                    </form>
+                    <form method="post" class="mt-2"
+                          th:action="@{/admin/projects/{k}/{id}/images/{img}/delete(k=${identity.assetKey},id=${project.id},img=${img.id})}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="Delete this image?">Delete image</button>
+                    </form>
+                </article>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="row g-2 align-items-end mt-2"
+                  th:action="@{/admin/projects/{k}/{id}/images(k=${identity.assetKey},id=${project.id})}">
+                <div class="col-md-4">
+                    <label class="form-label" for="new-image">Image file</label>
+                    <input class="form-control" type="file" id="new-image" name="file" accept="image/png,image/jpeg,image/gif,image/webp" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="new-alt">Alternative text</label>
+                    <input class="form-control" id="new-alt" name="altText" maxlength="255" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="new-caption">Caption (optional)</label>
+                    <input class="form-control" id="new-caption" name="caption" maxlength="255">
+                </div>
+                <div class="col-md-1"><button class="btn btn-outline-primary w-100" type="submit">Add</button></div>
+            </form>
+        </section>
+
+        <form class="admin-card border-danger-subtle" method="post"
+              th:action="@{/admin/projects/{k}/{id}/delete(k=${identity.assetKey},id=${project.id})}">
+            <h2 class="h6 admin-card__title text-danger">Delete project</h2>
+            <p class="small text-secondary">Removes the project and all of its images. This cannot be undone.</p>
+            <button class="btn btn-outline-danger btn-sm" type="submit" data-confirm="Delete this project and all of its images?">Delete project</button>
+        </form>
+    </th:block>
+</section>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Installed as /etc/cron.d/portfolio by bootstrap.sh. Times are UTC.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+# m  h    dom mon dow user command
+30   2    *   *   *   root /opt/portfolio/bin/backup.sh 2>&1 | logger -t portfolio-backup
+17   3,15 *   *   *   root /opt/certbot/bin/certbot renew -q --deploy-hook "systemctl reload nginx" 2>&1 | logger -t certbot
+0    6    *   *   *   root /opt/portfolio/bin/healthcheck.sh 2>&1 | logger -t portfolio-healthcheck

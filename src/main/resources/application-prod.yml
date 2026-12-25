@@ -1,0 +1,30 @@
+# Production profile: activate with SPRING_PROFILES_ACTIVE=prod
+server:
+  # Trust X-Forwarded-* only from the reverse proxy in front of the app.
+  forward-headers-strategy: native
+  # Finish in-flight requests before stopping (deploys and restarts drop no requests).
+  shutdown: graceful
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+spring:
+  lifecycle:
+    # Must stay below systemd's TimeoutStopSec (30s) in portfolio.service.
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    hikari:
+      # Fail fast if MySQL is unreachable instead of hanging requests.
+      connection-timeout: 10000
+      # Recycle connections well before MySQL's wait_timeout.
+      max-lifetime: 1800000
+  thymeleaf:
+    cache: true
+  flyway:
+    validate-on-migrate: true
+
+logging:
+  level:
+    root: WARN
+    dev.rudra.portfolio: INFO

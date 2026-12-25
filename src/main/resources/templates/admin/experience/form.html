@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Experience record', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <p class="small mb-1"><a th:href="@{/admin/experience}">← Experience</a></p>
+        <h1 th:text="${recordId != null} ? 'Edit experience' : 'Add experience'">Experience</h1>
+    </header>
+    <form class="admin-card" method="post"
+          th:action="${recordId != null} ? @{/admin/experience/{id}(id=${recordId})} : @{/admin/experience/new}"
+          th:object="${experienceForm}">
+        <div th:replace="~{admin/fields :: global-errors}"></div>
+        <input type="hidden" th:field="*{version}">
+        <div class="row g-3">
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('positionTitle', 'Position', null)}"></div></div>
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('organization', 'Organisation', null)}"></div></div>
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('employmentType', 'Employment type (optional)', 'e.g. Full-time, Internship')}"></div></div>
+            <div class="col-md-6"><div th:replace="~{admin/fields :: text('location', 'Location (optional)', null)}"></div></div>
+            <div class="col-md-4">
+                <label class="form-label" for="startDate">Start date</label>
+                <input class="form-control" type="date" id="startDate" th:field="*{startDate}" th:classappend="${#fields.hasErrors('startDate')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{startDate}">Error</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="endDate">End date</label>
+                <input class="form-control" type="date" id="endDate" th:field="*{endDate}" th:classappend="${#fields.hasErrors('endDate')} ? 'is-invalid'" aria-describedby="endDate-help">
+                <div class="form-text" id="endDate-help">Leave empty if this is your current role.</div>
+                <div class="invalid-feedback" th:errors="*{endDate}">Error</div>
+            </div>
+            <div class="col-md-4 d-flex align-items-center pt-md-4">
+                <div th:replace="~{admin/fields :: checkbox('current', 'I currently work here')}"></div>
+            </div>
+        </div>
+        <div th:replace="~{admin/fields :: textarea('summary', 'Summary', 3, null)}"></div>
+        <div class="row g-3">
+            <div class="col-lg-6"><div th:replace="~{admin/fields :: textarea('responsibilities', 'Responsibilities (one per line)', 6, null)}"></div></div>
+            <div class="col-lg-6"><div th:replace="~{admin/fields :: textarea('accomplishments', 'Verified accomplishments (one per line)', 6, 'Only results you can back up.')}"></div></div>
+        </div>
+
+        <h2 class="h6 admin-card__title mt-3">Identity-specific presentation</h2>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div th:replace="~{admin/fields :: checkbox('showInJava', 'Show on the Java Backend identity')}"></div>
+                <div th:replace="~{admin/fields :: textarea('javaHighlight', 'Java highlight (optional)', 2, 'An extra line emphasising the backend side of this role.')}"></div>
+            </div>
+            <div class="col-lg-6">
+                <div th:replace="~{admin/fields :: checkbox('showInSecurity', 'Show on the Cybersecurity identity')}"></div>
+                <div th:replace="~{admin/fields :: textarea('securityHighlight', 'Security relevance (optional)', 2, 'Only genuine security-related work in this role.')}"></div>
+            </div>
+        </div>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3"><div th:replace="~{admin/fields :: number('displayOrder', 'Display order', 'Lower first; ties sort by newest start date')}"></div></div>
+            <div class="col-md-9 pb-3"><div th:replace="~{admin/fields :: checkbox('published', 'Published')}"></div></div>
+        </div>
+        <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+</section>
+</body>
+</html>

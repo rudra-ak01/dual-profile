@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-java/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--contact">
+    <div class="page-shell">
+        <div class="row gx-lg-5 gy-5">
+            <div class="col-lg-5">
+                <header class="page-head page-head--tight">
+                    <p class="page-head__eyebrow">Contact</p>
+                    <h1 class="page-head__title">Say hello</h1>
+                </header>
+                <div class="prose" th:if="${!contact.intro.isEmpty()}">
+                    <p th:each="para : ${contact.intro}" th:text="${para}">Intro</p>
+                </div>
+                <div class="prose contact-note" th:if="${!contact.note.isEmpty()}">
+                    <p th:each="para : ${contact.note}" th:text="${para}">Note</p>
+                </div>
+                <dl class="contact-details">
+                    <div th:if="${contact.publicEmail}">
+                        <dt>Email</dt>
+                        <dd><a th:href="${'mailto:' + contact.publicEmail}" th:text="${contact.publicEmail}">email</a></dd>
+                    </div>
+                    <div th:if="${contact.location}">
+                        <dt>Based in</dt>
+                        <dd th:text="${contact.location}">Location</dd>
+                    </div>
+                    <div th:each="link : ${contact.profiles}">
+                        <dt th:text="${link.label}">GitHub</dt>
+                        <dd><a th:href="${link.url}" target="_blank" rel="me noopener noreferrer" th:text="${link.url.replaceFirst('^https?://(www\.)?', '')}">url</a></dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="col-lg-7">
+                <div class="contact-panel">
+                    <th:block th:replace="~{fragments/contact-form :: form}"></th:block>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

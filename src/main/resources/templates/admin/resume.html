@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout('Résumé', ~{::section})}">
+<body>
+<section>
+    <header class="admin-head">
+        <h1>Résumé</h1>
+        <p class="text-secondary">
+            The résumé is a PDF built from each identity's <strong>published</strong> content: profile, headline and
+            summary, technical profile, experience, projects and education. Its layout is ATS-friendly by
+            construction (one column, standard headings, real text, standard font, no tables, images or icons).
+            The checks below cover what only you can fix: the content.
+        </p>
+        <p class="small mb-0">
+            Public download:
+            <span th:if="${resumeEnabled}" class="text-success">on</span>
+            <span th:unless="${resumeEnabled}" class="text-secondary">off</span>
+            (<a th:href="@{/admin/settings}">change</a>). Visitors get the published identity's résumé as
+            <code th:text="${fileName}">Name-Resume.pdf</code>.
+        </p>
+    </header>
+
+    <div class="row g-4">
+        <div class="col-xl-6" th:each="report : ${reports}">
+            <section class="admin-card h-100" th:attr="aria-labelledby=${'resume-' + report.identity.assetKey}">
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                    <div>
+                        <h2 class="h6 admin-card__title mb-1" th:id="${'resume-' + report.identity.assetKey}" th:text="${report.identity.label}">Identity</h2>
+                        <span class="badge text-bg-primary" th:if="${report.identity == activeIdentity}">Published identity</span>
+                        <span class="small text-secondary ms-1" th:text="${report.pages == 1 ? '1 page' : report.pages + ' pages'}">1 page</span>
+                    </div>
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/resume/{k}.pdf(k=${report.identity.assetKey})}">Download PDF</a>
+                </div>
+
+                <div class="alert alert-success mb-0" role="status" th:if="${report.findings.isEmpty()}">
+                    No red flags and nothing to improve. This résumé is ready to send.
+                </div>
+
+                <th:block th:unless="${report.findings.isEmpty()}">
+                    <p class="mb-2">
+                        <strong th:class="${report.redFlags() > 0} ? 'text-danger' : 'text-success'"
+                                th:text="${report.redFlags() == 0 ? 'No red flags' : report.redFlags() + (report.redFlags() == 1 ? ' red flag' : ' red flags')}">0 red flags</strong>
+                        <span class="text-secondary" th:if="${report.improvements() > 0}"
+                              th:text="${' · ' + report.improvements() + (report.improvements() == 1 ? ' improvement' : ' improvements')}"> · 2 improvements</span>
+                    </p>
+                    <ul class="list-unstyled mb-0">
+                        <li class="d-flex gap-2 mb-2" th:each="finding : ${report.findings}">
+                            <span class="badge flex-shrink-0 align-self-start"
+                                  th:classappend="${finding.redFlag()} ? 'text-bg-danger' : 'text-bg-secondary'"
+                                  th:text="${finding.redFlag()} ? 'Red flag' : 'Improve'">Improve</span>
+                            <span>
+                                <span th:text="${finding.message}">Message</span>
+                                <a class="ms-1 small" th:href="@{${finding.fixPath}}" th:text="${finding.fixLabel + ' →'}">Fix →</a>
+                            </span>
+                        </li>
+                    </ul>
+                </th:block>
+            </section>
+        </div>
+    </div>
+
+    <section class="admin-card mt-4" aria-labelledby="resume-rules">
+        <h2 class="h6 admin-card__title" id="resume-rules">What the résumé already does for you</h2>
+        <ul class="small mb-0">
+            <li>Single column in reading order, with standard headings: Professional Summary, Technical Skills, Experience, Projects, Education.</li>
+            <li>Real, selectable text in Helvetica (a standard PDF font), so every ATS can read it; no text in headers or footers.</li>
+            <li>No photo, date of birth, marital status, skill bars or ratings, which are common reasons for rejection.</li>
+            <li>Dates as "Mon YYYY – Mon YYYY" or "Present"; entries in the order you set (keep it reverse-chronological).</li>
+            <li>Skills marked "Currently learning" are left out; only practical and academic skills appear.</li>
+            <li>Links printed as readable text (linkedin.com/in/…, github.com/…) and clickable.</li>
+            <li>At most 6 bullets per role and the top 4 projects (featured first), to stay within one or two pages.</li>
+            <li>The phone number appears only in the PDF, never on the website; the PDF is marked "noindex" for search engines.</li>
+        </ul>
+    </section>
+</section>
+</body>
+</html>

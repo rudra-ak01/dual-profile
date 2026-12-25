@@ -1,0 +1,52 @@
+[Unit]
+Description=Rudra Prasad Acharya portfolio (Spring Boot)
+After=network-online.target mysqld.service
+Wants=network-online.target mysqld.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=portfolio
+Group=portfolio
+WorkingDirectory=/opt/portfolio
+# '+' runs this step as root: it renders the env file from Parameter Store before every start.
+ExecStartPre=+/opt/portfolio/bin/render-env.sh
+EnvironmentFile=-/etc/portfolio/portfolio.env
+# 40% of RAM for the heap leaves room for MySQL on a 2 GiB instance. Serial GC: least overhead.
+ExecStart=/usr/bin/java -XX:MaxRAMPercentage=40 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError \
+  -Djava.security.egd=file:/dev/urandom -Djava.io.tmpdir=/tmp -jar /opt/portfolio/app.jar
+SyslogIdentifier=portfolio
+# 143 = normal JVM exit on SIGTERM
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+# Spring's graceful shutdown allows 20s (application-prod.yml).
+TimeoutStopSec=30
+LimitNOFILE=65536
+UMask=0027
+
+# --- Sandboxing (compatible with the JVM's JIT) ---
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/portfolio
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

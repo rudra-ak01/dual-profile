@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{design-cybersecurity/layout :: layout(~{::main})}">
+<body>
+<main id="main" tabindex="-1" class="page page--contact">
+    <div class="page-shell">
+        <div class="contact-split">
+            <section class="contact-split__info" aria-labelledby="contact-heading">
+                <p class="page-band__label">06 · Contact</p>
+                <h1 class="contact-split__title" id="contact-heading">Get in touch</h1>
+                <div class="prose" th:if="${!contact.intro.isEmpty()}">
+                    <p th:each="para : ${contact.intro}" th:text="${para}">Intro</p>
+                </div>
+                <div class="prose contact-note" th:if="${!contact.note.isEmpty()}">
+                    <p th:each="para : ${contact.note}" th:text="${para}">Note</p>
+                </div>
+                <dl class="channel-list">
+                    <div th:if="${contact.publicEmail}">
+                        <dt>email</dt>
+                        <dd><a th:href="${'mailto:' + contact.publicEmail}" th:text="${contact.publicEmail}">email</a></dd>
+                    </div>
+                    <div th:if="${contact.location}">
+                        <dt>location</dt>
+                        <dd th:text="${contact.location}">Location</dd>
+                    </div>
+                    <div th:each="link : ${contact.profiles}">
+                        <dt th:text="${#strings.toLowerCase(link.label)}">github</dt>
+                        <dd><a th:href="${link.url}" target="_blank" rel="me noopener noreferrer" th:text="${link.url.replaceFirst('^https?://(www\.)?', '')}">url</a></dd>
+                    </div>
+                </dl>
+            </section>
+            <section class="contact-split__form" aria-label="Contact form">
+                <th:block th:replace="~{fragments/contact-form :: form}"></th:block>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

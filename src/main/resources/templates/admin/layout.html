@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title th:text="${title + ' · Portfolio admin'}">Admin</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/mark-java.svg}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="admin">
+<a class="skip-link" href="#admin-main">Skip to content</a>
+<div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+        <div class="admin-sidebar__brand">
+            <span class="admin-sidebar__mark" aria-hidden="true"></span>
+            <span>Portfolio admin</span>
+        </div>
+        <p class="admin-sidebar__live">
+            Live identity<br>
+            <strong th:text="${activeIdentity.label}">Java Backend Developer</strong>
+        </p>
+        <nav>
+            <p class="admin-sidebar__group">Overview</p>
+            <a th:href="@{/admin}" th:classappend="${requestPath == '/admin'} ? 'active'"
+               th:attr="aria-current=${requestPath == '/admin'} ? 'page'">Dashboard</a>
+            <a th:href="@{/admin/identity}" th:classappend="${#strings.startsWith(requestPath, '/admin/identity')} ? 'active'">Identity &amp; publishing</a>
+            <a th:href="@{/admin/appearance}" th:classappend="${#strings.startsWith(requestPath, '/admin/appearance')} ? 'active'">Appearance</a>
+
+            <p class="admin-sidebar__group">Content</p>
+            <a th:href="@{/admin/content/profile}" th:classappend="${requestPath == '/admin/content/profile'} ? 'active'">Shared profile</a>
+            <a th:href="@{/admin/content/java}" th:classappend="${requestPath == '/admin/content/java'} ? 'active'">Java identity text</a>
+            <a th:href="@{/admin/content/cybersecurity}" th:classappend="${requestPath == '/admin/content/cybersecurity'} ? 'active'">Security identity text</a>
+            <a th:href="@{/admin/projects}" th:classappend="${#strings.startsWith(requestPath, '/admin/projects')} ? 'active'">Projects</a>
+            <a th:href="@{/admin/skills}" th:classappend="${#strings.startsWith(requestPath, '/admin/skills')} ? 'active'">Technical profile</a>
+            <a th:href="@{/admin/experience}" th:classappend="${#strings.startsWith(requestPath, '/admin/experience')} ? 'active'">Experience</a>
+            <a th:href="@{/admin/education}" th:classappend="${#strings.startsWith(requestPath, '/admin/education')} ? 'active'">Education</a>
+            <a th:href="@{/admin/resume}" th:classappend="${#strings.startsWith(requestPath, '/admin/resume')} ? 'active'">Résumé</a>
+
+            <p class="admin-sidebar__group">Site</p>
+            <a th:href="@{/admin/messages}" th:classappend="${#strings.startsWith(requestPath, '/admin/messages')} ? 'active'">
+                Messages <span class="badge rounded-pill text-bg-warning ms-1" th:if="${unreadMessages > 0}" th:text="${unreadMessages}">1</span>
+            </a>
+            <a th:href="@{/admin/settings/social}" th:classappend="${requestPath == '/admin/settings/social'} ? 'active'">Profile links</a>
+            <a th:href="@{/admin/settings}" th:classappend="${requestPath == '/admin/settings'} ? 'active'">Site &amp; account</a>
+        </nav>
+        <div class="admin-sidebar__foot">
+            <a th:href="@{/}" target="_blank" rel="noopener">View live site ↗</a>
+            <form method="post" th:action="@{/admin/logout}">
+                <button type="submit" class="btn btn-sm btn-outline-light w-100 mt-2">
+                    Sign out <span class="visually-hidden">of the admin dashboard</span>
+                </button>
+            </form>
+            <p class="admin-sidebar__user" th:text="${'Signed in as ' + adminName}">Signed in as admin</p>
+        </div>
+    </aside>
+
+    <main id="admin-main" class="admin-main" tabindex="-1">
+        <div class="alert alert-success alert-dismissible" role="status" th:if="${successMessage}">
+            <span th:text="${successMessage}">Saved</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button>
+        </div>
+        <div class="alert alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}">Error</div>
+        <th:block th:replace="${content}"></th:block>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}" defer></script>
+<script th:src="@{/js/admin.js}" defer></script>
+</body>
+</html>
