@@ -3,13 +3,15 @@
   Résumé PDF template (rendered by ResumeService through openhtmltopdf).
   Must stay well-formed XHTML: close every tag, no named entities such as &nbsp;.
 
-  Modern look, ATS-safe structure. Deliberately:
-  - one column in reading order; no tables, columns, text boxes, images, icons, or graphics carrying text
+  Bold look, ATS-safe structure. Every visual effect is decoration on real text:
+  - one column in reading order; no tables, multi-column layout, text boxes, images, icons, skill bars,
+    or graphics carrying text
+  - no floats or absolute positioning: they store text out of reading order, so parsers would pair
+    dates with the wrong entry
   - nothing in page headers or footers (many parsers skip them)
   - standard section headings and a standard font (Helvetica) as real, selectable text
-  - colour is decoration only: everything stays readable printed in black and white
-  - dates are inline, right after the entry they belong to: no floats or absolute positioning, which would
-    store the text out of reading order and make parsers pair dates with the wrong entry
+  - no letter-spacing: PDF readers then split words apart ("SK ILLS"), and parsers miss the heading
+  - strong contrast everywhere, so it still reads when printed in black and white
 -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -19,42 +21,59 @@
     <meta name="subject" th:content="${r.headline}"/>
     <meta name="keywords" th:content="${r.keywords}"/>
     <style>
-        @page { size: A4; margin: 12mm 15mm 11mm 15mm; }
-        body { font-family: sans-serif; font-size: 9.8pt; line-height: 1.24; color: #1e293b; margin: 0; }
-        a { color: #1e293b; text-decoration: none; }
+        /* palette: deep navy + teal accent */
+        @page { size: A4; margin: 10mm 13mm 10mm 13mm; }
+        body { font-family: sans-serif; font-size: 9.6pt; line-height: 1.2; color: #1f2937; margin: 0; }
+        a { color: inherit; text-decoration: none; }
         p { margin: 0; }
 
-        /* ---- header */
-        .header { padding-bottom: 6pt; border-bottom: 2pt solid #1d4e89; }
-        .name { font-size: 23pt; font-weight: bold; color: #0f172a; letter-spacing: 0.2pt; line-height: 1.1; }
-        .headline { font-size: 11.5pt; font-weight: bold; color: #1d4e89; margin: 3pt 0 5pt 0; }
-        .contact { font-size: 9pt; color: #475569; }
-        .contact a { color: #475569; }
+        /* ---- header band */
+        .header {
+            background-color: #0b2545; color: #ffffff; border-radius: 6pt;
+            padding: 10pt 15pt 9pt 15pt; border-bottom: 3.5pt solid #14b8a6;
+        }
+        .name { font-size: 24pt; font-weight: bold; line-height: 1.05; color: #ffffff; }
+        .headline {
+            font-size: 12pt; font-weight: bold; color: #5eead4; margin: 3pt 0 5pt 0;
+        }
+        .contact { font-size: 8.8pt; color: #dbe4ee; }
         .contact .item { white-space: nowrap; }   /* wrap between items, never inside an address */
-        .sep { color: #94a3b8; }
+        .contact .sep { color: #14b8a6; }
 
         /* ---- sections */
         h2 {
-            font-size: 9.6pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1.3pt; color: #1d4e89;
-            margin: 8.5pt 0 4pt 0; padding-bottom: 2pt; border-bottom: 0.6pt solid #cbd5e1;
+            font-size: 10pt; font-weight: bold; text-transform: uppercase; color: #0b2545;
+            margin: 8pt 0 4pt 0; padding: 1pt 0 1pt 6pt; border-left: 4pt solid #14b8a6;
             page-break-after: avoid;
         }
+        .summary {
+            background-color: #f0fdfa; border-radius: 4pt; padding: 4.5pt 7pt; color: #1f2937;
+        }
 
-        .skill { margin: 0 0 2.2pt 0; }
-        .label { font-weight: bold; color: #0f172a; }
+        .skill { margin: 0 0 1.8pt 0; }
+        .cat {
+            font-weight: bold; color: #0f766e;
+        }
 
-        /* ---- entries */
-        .entry { margin: 0 0 5pt 0; page-break-inside: avoid; }
-        .entry-head { font-weight: bold; color: #0f172a; font-size: 10.2pt; }
-        .when { font-weight: normal; font-size: 9pt; color: #475569; }
-        .when a { color: #475569; }
-        .entry-sub { font-size: 9.4pt; color: #1d4e89; margin: 0.5pt 0 2pt 0; }
-        .entry-sub .place { color: #64748b; }
-        .entry-tech { font-size: 9pt; color: #475569; margin: 1.5pt 0 0 0; }
-        .entry-tech .label { color: #334155; }
+        /* ---- timeline entries (experience, education) */
+        .timeline { border-left: 1.5pt solid #99f6e4; margin-left: 3pt; padding-left: 9pt; }
+        .entry { margin: 0 0 4.5pt 0; page-break-inside: avoid; }
+        .entry-head { font-weight: bold; color: #0b2545; font-size: 10.4pt; }
+        .pill {
+            font-size: 8.4pt; font-weight: bold; color: #0f766e; background-color: #ccfbf1;
+            border-radius: 6pt; padding: 0.5pt 5pt;
+        }
+        .entry-sub { font-size: 9.3pt; font-weight: bold; color: #0f766e; margin: 1pt 0 2pt 0; }
+        .entry-sub .place { font-weight: normal; color: #64748b; }
+        .entry-sub .sep, .entry-head .sep { color: #94a3b8; font-weight: normal; }
 
-        ul { margin: 1pt 0 0 0; padding: 0 0 0 12pt; }
-        li { margin: 0 0 1.4pt 0; padding-left: 1pt; }
+        /* ---- projects */
+        .project-link { font-size: 8.8pt; font-weight: normal; color: #0f766e; }
+        .entry-tech { font-size: 8.8pt; color: #475569; margin: 1.5pt 0 0 0; }
+        .entry-tech .cat { font-size: 8.8pt; }
+
+        ul { margin: 1pt 0 0 0; padding: 0 0 0 11pt; }
+        li { margin: 0 0 1pt 0; }
 
         /* nothing may push an empty page after the last line */
         .entry:last-child, li:last-child, p:last-child { margin-bottom: 0; }
@@ -70,44 +89,48 @@
 
 <th:block th:if="${r.summary != null}">
     <h2>Professional Summary</h2>
-    <p th:text="${r.summary}">Summary</p>
+    <p class="summary" th:text="${r.summary}">Summary</p>
 </th:block>
 
 <th:block th:if="${!r.skills.isEmpty()}">
     <h2>Technical Skills</h2>
-    <p class="skill" th:each="s : ${r.skills}"><span class="label" th:text="${s.category} + ':'">Category:</span> <span th:text="${s.skills}">skills</span></p>
+    <p class="skill" th:each="s : ${r.skills}"><span class="cat" th:text="${s.category} + ':'">Category:</span> <span th:text="${s.skills}">skills</span></p>
 </th:block>
 
 <th:block th:if="${!r.experience.isEmpty()}">
     <h2>Experience</h2>
-    <div class="entry" th:each="role : ${r.experience}">
-        <p class="entry-head"><span th:text="${role.position}">Position</span><span class="when" th:if="${role.period != null}"><span class="sep"> | </span><span th:text="${role.period}">Jan 2024 – Present</span></span></p>
-        <p class="entry-sub" th:if="${role.organization != null or role.place != null}"><span th:if="${role.organization != null}" th:text="${role.organization}">Organization</span><span class="place" th:if="${role.place != null}"><span th:if="${role.organization != null}" class="sep"> | </span><span th:text="${role.place}">City | Full-time</span></span></p>
-        <ul th:if="${!role.bullets.isEmpty()}">
-            <li th:each="b : ${role.bullets}" th:text="${b}">Achievement</li>
-        </ul>
+    <div class="timeline">
+        <div class="entry" th:each="role : ${r.experience}">
+            <p class="entry-head"><span th:text="${role.position}">Position</span><th:block th:if="${role.period != null}"> <span class="pill" th:text="${role.period}">Jan 2024 – Present</span></th:block></p>
+            <p class="entry-sub" th:if="${role.organization != null or role.place != null}"><span th:if="${role.organization != null}" th:text="${role.organization}">Organization</span><span class="place" th:if="${role.place != null}"><span th:if="${role.organization != null}" class="sep"> | </span><span th:text="${role.place}">City | Full-time</span></span></p>
+            <ul th:if="${!role.bullets.isEmpty()}">
+                <li th:each="b : ${role.bullets}" th:text="${b}">Achievement</li>
+            </ul>
+        </div>
     </div>
 </th:block>
 
 <th:block th:if="${!r.projects.isEmpty()}">
     <h2>Projects</h2>
     <div class="entry" th:each="p : ${r.projects}">
-        <p class="entry-head"><span th:text="${p.title}">Project</span><span class="when" th:if="${p.linkText != null}"><span class="sep"> | </span><a th:href="${p.linkHref}" th:text="${p.linkText}">github.com/user/repo</a></span></p>
+        <p class="entry-head"><span th:text="${p.title}">Project</span><th:block th:if="${p.linkText != null}"><span class="sep"> | </span><a class="project-link" th:href="${p.linkHref}" th:text="${p.linkText}">github.com/user/repo</a></th:block></p>
         <ul th:if="${!p.bullets.isEmpty()}">
             <li th:each="b : ${p.bullets}" th:text="${b}">What it does and the result</li>
         </ul>
-        <p class="entry-tech" th:if="${p.technologies != null}"><span class="label">Technologies:</span> <span th:text="${p.technologies}">Java, Spring Boot</span></p>
+        <p class="entry-tech" th:if="${p.technologies != null}"><span class="cat">Technologies:</span> <span th:text="${p.technologies}">Java, Spring Boot</span></p>
     </div>
 </th:block>
 
 <th:block th:if="${!r.education.isEmpty()}">
     <h2>Education</h2>
-    <div class="entry" th:each="e : ${r.education}">
-        <p class="entry-head"><span th:text="${e.qualification}">Degree, Field</span><span class="when" th:if="${e.period != null}"><span class="sep"> | </span><span th:text="${e.period}">2021 – 2024</span></span></p>
-        <p class="entry-sub" th:if="${e.institution != null}" th:text="${e.institution}">Institution | City</p>
-        <ul th:if="${!e.details.isEmpty()}">
-            <li th:each="d : ${e.details}" th:text="${d}">Detail</li>
-        </ul>
+    <div class="timeline">
+        <div class="entry" th:each="e : ${r.education}">
+            <p class="entry-head"><span th:text="${e.qualification}">Degree, Field</span><th:block th:if="${e.period != null}"> <span class="pill" th:text="${e.period}">2021 – 2024</span></th:block></p>
+            <p class="entry-sub" th:if="${e.institution != null}" th:text="${e.institution}">Institution | City</p>
+            <ul th:if="${!e.details.isEmpty()}">
+                <li th:each="d : ${e.details}" th:text="${d}">Detail</li>
+            </ul>
+        </div>
     </div>
 </th:block>
 

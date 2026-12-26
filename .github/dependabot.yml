@@ -1,5 +1,6 @@
 # Weekly pull requests for dependency security fixes and updates.
-# Each PR runs the full test suite (build-test-deploy); merge when green.
+# Each PR runs the full test suite (build-test-deploy). dependabot-automerge.yml then merges it
+# automatically when the tests pass and it has no conflicts; anything else stays open for review.
 version: 2
 updates:
   - package-ecosystem: maven

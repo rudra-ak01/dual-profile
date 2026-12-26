@@ -52,7 +52,7 @@ import java.util.stream.Stream;
 @Transactional(readOnly = true)
 public class ResumeService {
 
-    static final int MAX_BULLETS_PER_ROLE = 6;
+    static final int MAX_BULLETS_PER_ROLE = 5;
     private static final int MIN_BULLETS_PER_ROLE = 3;
     static final int MAX_PROJECTS = 4;
     static final int MAX_BULLETS_PER_PROJECT = 3;

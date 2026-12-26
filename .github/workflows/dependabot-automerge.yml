@@ -1,0 +1,75 @@
+name: dependabot-automerge
+
+# Merges a Dependabot pull request automatically once all of these hold:
+#   1. the full build-test-deploy run for the PR finished green (JUnit, JS tests, script checks)
+#   2. GitHub reports the PR as mergeable: no conflicts with main
+#   3. the PR head is still the exact commit that was tested (nothing pushed since)
+# A PR that fails tests or has conflicts is left open for review. Dependabot rebases
+# conflicting PRs on its own, which re-runs the tests and brings them back here.
+#
+# Merges made with GITHUB_TOKEN do not trigger new workflow runs, so after merging this
+# workflow starts the deploy for main explicitly.
+
+on:
+  workflow_run:
+    workflows: [build-test-deploy]
+    types: [completed]
+
+permissions:
+  contents: write       # merge the PR and delete its branch
+  pull-requests: write
+  actions: write        # start the deploy run on main after merging
+
+concurrency:
+  group: dependabot-automerge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - name: Merge if tested and conflict-free
+        run: |
+          set -euo pipefail
+
+          pr=$(gh pr list --state open --head "$HEAD_BRANCH" --json number,author \
+                 --jq '[.[] | select(.author.login == "app/dependabot" or .author.login == "dependabot[bot]")][0].number // empty')
+          if [[ -z "$pr" ]]; then
+            echo "No open Dependabot PR for branch $HEAD_BRANCH; nothing to do."
+            exit 0
+          fi
+
+          # GitHub computes mergeability in the background; UNKNOWN means "not yet".
+          state=UNKNOWN
+          for _ in 1 2 3 4 5 6; do
+            read -r state head < <(gh pr view "$pr" --json mergeable,headRefOid --jq '"\(.mergeable) \(.headRefOid)"')
+            [[ "$state" != "UNKNOWN" ]] && break
+            sleep 10
+          done
+
+          if [[ "$head" != "$TESTED_SHA" ]]; then
+            echo "PR #$pr has new commits since the tested one ($TESTED_SHA); waiting for their test run."
+            exit 0
+          fi
+          if [[ "$state" != "MERGEABLE" ]]; then
+            echo "PR #$pr is $state (conflicts or not yet computed); left open for review."
+            exit 0
+          fi
+
+          gh pr merge "$pr" --squash --delete-branch --match-head-commit "$TESTED_SHA"
+          echo "Merged PR #$pr."
+          echo "merged=true" >> "$GITHUB_ENV"
+
+      - name: Deploy main
+        if: env.merged == 'true'
+        run: gh workflow run deploy.yml --ref main
